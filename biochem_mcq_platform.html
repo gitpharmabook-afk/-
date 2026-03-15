@@ -1,0 +1,1277 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الاختبارات البيوكيميائية</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a4fa0;--primary-light:#e8f0fd;--primary-dark:#0d3070;
+  --success:#1a7a4a;--success-light:#e6f7ee;
+  --danger:#c0392b;--danger-light:#fdecea;
+  --warning:#b8860b;--warning-light:#fef9e7;
+  --info:#1565c0;--info-light:#e3f2fd;
+  --gray-50:#f8f9fa;--gray-100:#f1f3f5;--gray-200:#e9ecef;--gray-300:#dee2e6;
+  --gray-500:#adb5bd;--gray-600:#6c757d;--gray-700:#495057;--gray-800:#343a40;--gray-900:#212529;
+  --radius:12px;--radius-sm:8px;--shadow:0 2px 12px rgba(0,0,0,0.08);
+  --font:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;
+}
+body{font-family:var(--font);background:var(--gray-50);color:var(--gray-900);min-height:100vh;font-size:15px}
+.app{max-width:1000px;margin:0 auto;padding:16px}
+
+/* HEADER */
+.header{background:var(--primary);color:white;border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header-title{font-size:20px;font-weight:700}
+.header-sub{font-size:13px;opacity:0.8;margin-top:4px}
+.lang-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:white;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px;font-family:var(--font);transition:background 0.2s}
+.lang-btn:hover{background:rgba(255,255,255,0.3)}
+
+/* TABS */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:20px;border:1.5px solid var(--gray-300);background:white;cursor:pointer;font-size:13px;font-weight:500;font-family:var(--font);transition:all 0.2s;color:var(--gray-700)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:white}
+.tab:hover:not(.active){border-color:var(--primary);color:var(--primary)}
+
+/* CARDS */
+.card{background:white;border-radius:var(--radius);border:1px solid var(--gray-200);padding:20px;margin-bottom:12px;box-shadow:var(--shadow)}
+
+/* CATEGORY PILL */
+.cat-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:10px}
+.cat-source{background:#e8f0fd;color:#1a4fa0}
+.cat-ministry{background:#fff3cd;color:#856404}
+.cat-extra{background:#d1ecf1;color:#0c5460}
+
+/* QUESTION CARD */
+.q-card{background:white;border-radius:var(--radius);border:1.5px solid var(--gray-200);padding:20px;margin-bottom:14px;transition:border-color 0.2s}
+.q-card:hover{border-color:var(--primary)}
+.q-num{font-size:12px;color:var(--gray-500);margin-bottom:8px;font-weight:500}
+.q-text{font-size:15px;font-weight:500;margin-bottom:14px;line-height:1.7;color:var(--gray-900)}
+.q-options{display:flex;flex-direction:column;gap:8px}
+.q-opt{padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--gray-200);cursor:pointer;transition:all 0.18s;font-family:var(--font);font-size:14px;text-align:right;background:white;color:var(--gray-800);display:flex;align-items:center;gap:10px}
+.q-opt:hover:not(.disabled){border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.q-opt.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+.q-opt.correct{border-color:var(--success);background:var(--success-light);color:var(--success)}
+.q-opt.wrong{border-color:var(--danger);background:var(--danger-light);color:var(--danger)}
+.q-opt.disabled{cursor:default}
+.opt-label{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.correct .opt-label{background:var(--success);color:white;border-color:var(--success)}
+.wrong .opt-label{background:var(--danger);color:white;border-color:var(--danger)}
+
+/* EXPLANATION */
+.explanation{margin-top:12px;padding:14px;border-radius:var(--radius-sm);background:var(--info-light);border-right:4px solid var(--info);font-size:13px;line-height:1.7;color:#1a237e;display:none}
+.explanation.show{display:block}
+.exp-title{font-weight:700;margin-bottom:6px;font-size:13px}
+
+/* HINTS */
+.hints-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint-btn{padding:5px 12px;border-radius:12px;border:1px solid var(--warning);color:var(--warning);background:var(--warning-light);cursor:pointer;font-size:12px;font-family:var(--font);transition:all 0.2s}
+.hint-btn:hover{background:var(--warning);color:white}
+.hint-box{margin-top:8px;padding:10px 14px;background:var(--warning-light);border-radius:var(--radius-sm);border-right:3px solid var(--warning);font-size:13px;color:var(--warning);display:none}
+.hint-box.show{display:block}
+
+/* SCORE BAR */
+.score-bar{background:var(--primary-light);border:1px solid #b8cef5;border-radius:var(--radius);padding:14px 20px;margin-bottom:14px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.score-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.score-val{font-size:22px;font-weight:700;color:var(--primary)}
+.score-label{font-size:11px;color:var(--gray-600);font-weight:500}
+
+/* PROGRESS */
+.progress-bar{height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.progress-fill{height:100%;background:var(--primary);border-radius:3px;transition:width 0.3s}
+
+/* TOPIC FILTER */
+.topic-list{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.topic-chip{padding:5px 14px;border-radius:20px;font-size:12px;border:1px solid var(--gray-300);cursor:pointer;font-family:var(--font);background:white;transition:all 0.2s;color:var(--gray-700)}
+.topic-chip.active{background:var(--primary);border-color:var(--primary);color:white}
+
+/* RESULT SCREEN */
+.result-big{text-align:center;padding:30px 20px}
+.result-score{font-size:56px;font-weight:700;color:var(--primary)}
+.result-label{font-size:16px;color:var(--gray-600);margin-top:8px}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:var(--radius-sm);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none}
+.btn-primary{background:var(--primary);color:white}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:white;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-sm{padding:6px 16px;font-size:13px}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:white;border-radius:var(--radius);padding:24px;max-width:540px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px;color:var(--primary)}
+.close-btn{float:left;background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-600)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:var(--primary-light);border-radius:var(--radius-sm);padding:14px;text-align:center}
+.stat-n{font-size:26px;font-weight:700;color:var(--primary)}
+.stat-l{font-size:12px;color:var(--gray-600);margin-top:4px}
+
+/* TIMER */
+.timer{background:var(--danger-light);border:1px solid #f5c6cb;border-radius:var(--radius-sm);padding:8px 16px;font-size:16px;font-weight:700;color:var(--danger);display:inline-flex;align-items:center;gap:8px}
+
+/* MODE SELECTOR */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.mode-card{border:2px solid var(--gray-200);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all 0.2s;background:white;text-align:center}
+.mode-card:hover{border-color:var(--primary);background:var(--primary-light)}
+.mode-card.selected{border-color:var(--primary);background:var(--primary-light)}
+.mode-icon{font-size:28px;margin-bottom:8px}
+.mode-name{font-weight:700;font-size:14px;color:var(--gray-800);margin-bottom:4px}
+.mode-desc{font-size:12px;color:var(--gray-600)}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--gray-500)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+
+/* SEARCH */
+.search-box{width:100%;padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--gray-300);font-family:var(--font);font-size:14px;margin-bottom:14px;transition:border-color 0.2s}
+.search-box:focus{outline:none;border-color:var(--primary)}
+
+/* BOOKMARKS */
+.bookmark-btn{background:none;border:none;cursor:pointer;font-size:18px;padding:2px 6px;border-radius:4px;transition:transform 0.15s}
+.bookmark-btn:hover{transform:scale(1.2)}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--gray-100)}
+.lb-rank{font-size:18px;font-weight:700;width:32px;color:var(--primary)}
+.lb-name{flex:1;font-weight:500}
+.lb-score{font-weight:700;color:var(--primary)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--gray-100)}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .score-bar{gap:12px}
+  .score-val{font-size:18px}
+  .q-text{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Dynamic content rendered here -->
+</div>
+
+<script>
+// ===================== DATA =====================
+const QUESTIONS = [
+  // === RESPIRATORY CHAIN / OXIDATIVE PHOSPHORYLATION - SOURCE (Lecture 2) ===
+  {id:1,cat:'source',topic:'respiratory_chain',en:"As one molecule of NADH is oxidized via the respiratory chain, which statement is correct?",ar:"عند أكسدة جزيء NADH عبر السلسلة التنفسية، أي العبارات صحيحة؟",options:[
+    {en:"1.5 molecules of ATP are produced in total.",ar:"ينتج 1.5 جزيء ATP في المجموع."},
+    {en:"1 molecule of ATP is produced as electrons pass through complex IV.",ar:"ينتج جزيء ATP واحد عند مرور الإلكترونات عبر المركب IV."},
+    {en:"1 molecule of ATP is produced as electrons pass through complex II.",ar:"ينتج جزيء ATP واحد عند مرور الإلكترونات عبر المركب II."},
+    {en:"1 molecule of ATP is produced as electrons pass through complex III.",ar:"ينتج جزيء ATP واحد عند مرور الإلكترونات عبر المركب III."},
+    {en:"0.5 of a molecule of ATP is produced as electrons pass through complex I.",ar:"ينتج 0.5 جزيء ATP عند مرور الإلكترونات عبر المركب I."}
+  ],correct:3,
+  explanation:"NADH donates electrons to Complex I, which pumps 4 protons. Electrons flow through Coenzyme Q to Complex III (4 protons pumped) then Cytochrome c to Complex IV (2 protons pumped). Total 10 protons → 2.5 ATP. Complex III contributes the equivalent of 1 ATP.",
+  explAr:"يتبرع NADH بالإلكترونات للمركب I الذي يضخ 4 بروتونات. تنتقل الإلكترونات عبر Q10 إلى المركب III (4 بروتونات) ثم السيتوكروم c إلى المركب IV (2 بروتون). الإجمالي 10 بروتونات = 2.5 ATP. يساهم المركب III بما يعادل 1 ATP.",
+  hints:["Think about which complexes pump protons","NADH yields 2.5 ATP total via 3 complexes","Complex III pumps 4H⁺ → equivalent to 1 ATP"]},
+
+  {id:2,cat:'source',topic:'respiratory_chain',en:"The number of ATP molecules produced for each molecule of FADH₂ oxidized via the respiratory chain is:",ar:"عدد جزيئات ATP المنتجة عن كل جزيء FADH₂ يُؤكسد عبر السلسلة التنفسية هو:",options:[
+    {en:"1",ar:"1"},{en:"2.5",ar:"2.5"},{en:"1.5",ar:"1.5"},{en:"2",ar:"2"},{en:"0.5",ar:"0.5"}
+  ],correct:2,
+  explanation:"FADH₂ donates electrons to Complex II, bypassing Complex I. This results in only 6 protons being pumped (vs 10 for NADH), yielding 1.5 ATP per FADH₂.",
+  explAr:"يتبرع FADH₂ بالإلكترونات للمركب II، متجاوزاً المركب I. مما يؤدي إلى ضخ 6 بروتونات فقط (مقابل 10 لـ NADH)، مما ينتج 1.5 ATP.",
+  hints:["FADH₂ enters at Complex II, skipping Complex I","Fewer protons pumped = fewer ATP","Compare to NADH's 2.5 ATP"]},
+
+  {id:3,cat:'source',topic:'atp_synthase',en:"Which of the following describes the action of oligomycin?",ar:"أي مما يلي يصف آلية عمل الأوليغومايسين؟",options:[
+    {en:"Discharges the proton gradient across the inner mitochondrial membrane",ar:"يفرّغ تدرج البروتونات عبر الغشاء الداخلي للميتوكوندريا"},
+    {en:"Discharges the proton gradient across the outer mitochondrial membrane",ar:"يفرّغ تدرج البروتونات عبر الغشاء الخارجي للميتوكوندريا"},
+    {en:"Inhibits the electron transport chain directly",ar:"يثبط سلسلة نقل الإلكترونات مباشرةً"},
+    {en:"Inhibits ADP/ATP transport across the membrane",ar:"يثبط نقل ADP/ATP عبر الغشاء"},
+    {en:"Inhibits the transport of protons back through ATP synthase",ar:"يثبط عودة البروتونات عبر ATP سينثيز"}
+  ],correct:4,
+  explanation:"Oligomycin is an ATP synthase inhibitor. It blocks the F₀ subunit, preventing proton re-entry into the matrix through ATP synthase, thus blocking ATP synthesis without directly inhibiting electron transport.",
+  explAr:"الأوليغومايسين مثبط لـ ATP سينثيز. يحجب الوحدة F₀، يمنع إعادة دخول البروتونات إلى الميتريكس عبر ATP سينثيز، مما يوقف تخليق ATP دون تثبيط مباشر لنقل الإلكترونات.",
+  hints:["It does NOT uncouple electron transport","It targets ATP synthase specifically","Proton gradient builds up but can't be used"]},
+
+  {id:4,cat:'source',topic:'uncouplers',en:"Which describes the action of an uncoupler of oxidative phosphorylation?",ar:"أي مما يلي يصف آلية عمل مفصل الفسفرة التأكسدية؟",options:[
+    {en:"Discharges the proton gradient across the inner mitochondrial membrane",ar:"يفرّغ تدرج البروتونات عبر الغشاء الداخلي للميتوكوندريا"},
+    {en:"Discharges the proton gradient across the outer mitochondrial membrane",ar:"يفرّغ تدرج البروتونات عبر الغشاء الخارجي للميتوكوندريا"},
+    {en:"Inhibits the electron transport chain directly",ar:"يثبط سلسلة نقل الإلكترونات مباشرةً"},
+    {en:"Inhibits ADP/ATP transport",ar:"يثبط نقل ADP/ATP"},
+    {en:"Inhibits proton return through ATP synthase stalk",ar:"يثبط عودة البروتونات عبر ذراع ATP سينثيز"}
+  ],correct:0,
+  explanation:"Uncouplers (e.g. DNP, thermogenin) allow protons to bypass ATP synthase and re-enter the matrix directly, dissipating the proton gradient as heat without producing ATP. Electron transport continues (may even increase) but no ATP is made.",
+  explAr:"تسمح مفاصل الاقتران (مثل DNP والترموجينين) للبروتونات بتجاوز ATP سينثيز والعودة مباشرة إلى الميتريكس، مما يبدد تدرج البروتونات على شكل حرارة دون إنتاج ATP.",
+  hints:["Electron transport continues or speeds up","No ATP is made despite active chain","All energy is released as heat"]},
+
+  {id:5,cat:'source',topic:'uncouplers',en:"A student swallows unknown tablets at a disco and starts to hyperventilate and become very hot. What is the most likely action?",ar:"طالبة ابتلعت أقراصاً مجهولة في حفل وبدأت بالتنفس المتسارع والحرارة الشديدة. ما الآلية الأرجح؟",options:[
+    {en:"Inhibitor of mitochondrial ATP synthesis",ar:"مثبط لتخليق ATP في الميتوكوندريا"},
+    {en:"Inhibitor of mitochondrial electron transport",ar:"مثبط لنقل الإلكترونات في الميتوكوندريا"},
+    {en:"Inhibitor of ADP transport into mitochondria",ar:"مثبط لنقل ADP إلى الميتوكوندريا"},
+    {en:"Inhibitor of ATP transport out of mitochondria",ar:"مثبط لنقل ATP من الميتوكوندريا"},
+    {en:"Uncoupler of electron transport and oxidative phosphorylation",ar:"مفصل لنقل الإلكترونات والفسفرة التأكسدية"}
+  ],correct:4,
+  explanation:"Hyperventilation indicates increased O₂ consumption (electron transport is active), and hyperthermia indicates energy released as heat. This classic picture = uncoupler. Electron transport ↑ but no ATP synthesis → all energy → heat.",
+  explAr:"التنفس المتسارع يدل على زيادة استهلاك O₂ (نقل الإلكترونات نشط)، والحرارة تدل على تحرر الطاقة كحرارة. هذه الصورة الكلاسيكية = مفصل الاقتران.",
+  hints:["Hyperthermia = energy going to heat","Hyperventilation = O₂ still being consumed","No ATP = uncoupler, not inhibitor"]},
+
+  {id:6,cat:'source',topic:'uncouplers',en:"The flow of electrons through the respiratory chain and ATP production are normally tightly coupled. Which uncouple them?",ar:"تدفق الإلكترونات عبر السلسلة التنفسية وإنتاج ATP مترابطان بإحكام. ما الذي يفصلهما؟",options:[
+    {en:"Cyanide",ar:"السيانيد"},{en:"Oligomycin",ar:"الأوليغومايسين"},{en:"Thermogenin",ar:"الترموجينين"},{en:"Carbon monoxide",ar:"أول أكسيد الكربون"},{en:"Hydrogen sulphide",ar:"كبريتيد الهيدروجين"}
+  ],correct:2,
+  explanation:"Thermogenin (UCP1) is a naturally occurring uncoupler in brown adipose tissue. Cyanide, CO, and H₂S are electron transport chain inhibitors. Oligomycin inhibits ATP synthase but does NOT uncouple.",
+  explAr:"الترموجينين (UCP1) مفصل طبيعي يوجد في الأنسجة الدهنية البنية. السيانيد وCO وH₂S مثبطات لسلسلة نقل الإلكترونات. الأوليغومايسين يثبط ATP سينثيز لكنه لا يفصل.",
+  hints:["Cyanide/CO block Complex IV (inhibitors, not uncouplers)","Uncouplers cause protons to bypass ATP synthase","Thermogenin is found naturally in brown fat"]},
+
+  {id:7,cat:'source',topic:'atp_synthase',en:"Which statement about ATP synthase is INCORRECT?",ar:"أي العبارات التالية عن ATP سينثيز غير صحيحة؟",options:[
+    {en:"Located in the inner mitochondrial membrane",ar:"يقع في الغشاء الداخلي للميتوكوندريا"},
+    {en:"Requires a proton motive force to form ATP",ar:"يحتاج قوة دافعة بروتونية لتكوين ATP"},
+    {en:"ATP is produced when part of the molecule rotates",ar:"يُنتج ATP عندما يدور جزء من الجزيء"},
+    {en:"One ATP molecule is formed for each full revolution",ar:"يُنتج جزيء ATP واحد لكل دورة كاملة"},
+    {en:"The F₁ subcomplex is fixed and does not rotate",ar:"المجموعة F₁ ثابتة ولا تدور"}
+  ],correct:3,
+  explanation:"ATP synthase makes 3 ATP per full revolution (not 1). The F₀ rotor + γ-subunit rotate while the α₃β₃ hexamer (F₁) is fixed to the membrane stalk. Each of the 3 catalytic sites produces 1 ATP per revolution.",
+  explAr:"ينتج ATP سينثيز 3 جزيئات ATP لكل دورة كاملة (وليس 1). الدوار F₀ والوحدة γ يدوران بينما الهيكساميرα₃β₃ (F₁) ثابت.",
+  hints:["There are 3 catalytic sites on F₁","Each site makes 1 ATP → 3 per revolution","F₁ is fixed; F₀ rotor spins"]},
+
+  {id:8,cat:'source',topic:'chemiosmotic',en:"Which option is NOT predicted by Mitchell's chemiosmotic theory?",ar:"أي من التالي لا تتنبأ به نظرية ميتشل الكيميائية التناضحية؟",options:[
+    {en:"Proton gradient drives ATP synthesis",ar:"تدرج البروتونات يدفع تخليق ATP"},
+    {en:"Electrochemical potential is positive on the matrix side",ar:"الجهد الكيميائي الكهربائي موجب في جهة الميتريكس"},
+    {en:"Protons are pumped across as electrons pass down the chain",ar:"تُضخ البروتونات عبر الغشاء مع مرور الإلكترونات"},
+    {en:"Increased permeability to protons uncouples the processes",ar:"زيادة نفاذية الغشاء للبروتونات تفصل العمليتين"},
+    {en:"ATP synthesis occurs when protons flow back through ATP synthase",ar:"يحدث تخليق ATP عندما تعود البروتونات عبر ATP سينثيز"}
+  ],correct:1,
+  explanation:"The theory predicts the matrix is MORE NEGATIVE (not positive) and MORE ALKALINE than the intermembrane space. Protons are pumped OUT of the matrix → intermembrane space becomes more positive and acidic.",
+  explAr:"تتنبأ النظرية بأن الميتريكس أكثر سلبية (وليس موجبية) وأكثر قلوية من الفضاء بين الغشائين. تُضخ البروتونات خارج الميتريكس → الفضاء بين الغشائين يصبح أكثر إيجابية وحمضية.",
+  hints:["Protons are pumped OUT of the matrix","Matrix becomes negative and alkaline","Intermembrane space becomes positive and acidic"]},
+
+  // === MINISTRY QUESTIONS (Oxidative Phosphorylation) ===
+  {id:9,cat:'ministry',topic:'respiratory_chain',en:"By electron transport, which describes the matrix side of the inner mitochondrial membrane vs intermembrane space?",ar:"بنقل الإلكترونات، أيهما يصف جهة الميتريكس للغشاء الداخلي للميتوكوندريا مقارنةً بالفضاء بين الغشائين؟",options:[
+    {en:"More negatively charged and alkaline",ar:"أكثر شحناً سلبياً وأكثر قلوية"},
+    {en:"More negatively charged and acidic",ar:"أكثر شحناً سلبياً وأكثر حمضية"},
+    {en:"More positively charged and alkaline",ar:"أكثر شحناً إيجابياً وأكثر قلوية"},
+    {en:"More positively charged and acidic",ar:"أكثر شحناً إيجابياً وأكثر حمضية"},
+    {en:"Electrically and chemically neutral",ar:"محايد كيميائياً وكهربائياً"}
+  ],correct:0,
+  explanation:"Proton pumping from matrix to intermembrane space makes the matrix: (1) more alkaline (higher pH, fewer H⁺), (2) more negatively charged (lost positive H⁺ ions). This creates the proton motive force.",
+  explAr:"ضخ البروتونات من الميتريكس إلى الفضاء بين الغشائين يجعل الميتريكس: (1) أكثر قلوية (pH أعلى، H⁺ أقل)، (2) أكثر شحناً سلبياً (فقد أيونات H⁺ الموجبة). هذا يخلق القوة الدافعة البروتونية.",
+  hints:["Protons are pumped OUT of the matrix","Losing H⁺ makes it more negative and alkaline","Think: fewer protons = less positive charge, higher pH"]},
+
+  {id:10,cat:'ministry',topic:'uncouplers',en:"Which of the following is a property of thermogenin?",ar:"أي من التالي خاصية الترموجينين؟",options:[
+    {en:"Functions to enhance the efficiency of oxidative phosphorylation",ar:"يعمل على تعزيز كفاءة الفسفرة التأكسدية"},
+    {en:"Couples NADH/FADH₂ oxidation to ADP phosphorylation by ATP synthase",ar:"يقرن أكسدة NADH/FADH₂ بفسفرة ADP بواسطة ATP سينثيز"},
+    {en:"Occurs in the outer mitochondrial membrane of brown adipose tissue",ar:"يوجد في الغشاء الخارجي للميتوكوندريا في الأنسجة الدهنية البنية"},
+    {en:"Enhances the electrochemical potential across the membrane",ar:"يعزز الجهد الكيميائي الكهربائي عبر الغشاء"},
+    {en:"Functions to generate body heat in the newborn",ar:"يعمل على توليد حرارة الجسم في حديثي الولادة"}
+  ],correct:4,
+  explanation:"Thermogenin (UCP1) is found in the INNER mitochondrial membrane of brown adipose tissue. It acts as a proton leak channel, bypassing ATP synthase. The energy is released as heat — critical for thermogenesis in newborns who can't shiver.",
+  explAr:"الترموجينين (UCP1) يوجد في الغشاء الداخلي للميتوكوندريا في الأنسجة الدهنية البنية. يعمل كقناة تسريب بروتونات، متجاوزاً ATP سينثيز. الطاقة تُطلق كحرارة — ضروري لتوليد الحرارة في حديثي الولادة.",
+  hints:["It's in the INNER membrane (not outer)","It REDUCES efficiency (uncoupler)","Newborns use it since they can't shiver"]},
+
+  {id:11,cat:'ministry',topic:'respiratory_chain',en:"In the glycerophosphate shuttle, which coenzyme does mitochondrial glycerophosphate dehydrogenase use?",ar:"في مكوك الجلسيروفوسفات، أي إنزيم مساعد يستخدم ديهيدروجيناز الجلسيروفوسفات الميتوكوندري؟",options:[
+    {en:"Thiamine diphosphate",ar:"ثيامين ثنائي الفوسفات"},
+    {en:"NAD",ar:"NAD"},
+    {en:"FAD",ar:"FAD"},
+    {en:"NADP",ar:"NADP"},
+    {en:"Pyridoxine phosphate",ar:"فوسفات البيريدوكسين"}
+  ],correct:2,
+  explanation:"The glycerophosphate shuttle uses FAD in mitochondria. Cytoplasmic G3PDH uses NADH, while the mitochondrial enzyme uses FAD (bound to the inner membrane). This results in 1.5 ATP per cytoplasmic NADH (vs 2.5 for the malate-aspartate shuttle).",
+  explAr:"يستخدم مكوك الجلسيروفوسفات FAD في الميتوكوندريا. ديهيدروجيناز G3P السيتوبلازمي يستخدم NADH، بينما يستخدم الإنزيم الميتوكوندري FAD (مرتبط بالغشاء الداخلي). هذا ينتج 1.5 ATP لكل NADH سيتوبلازمي.",
+  hints:["Cytoplasmic enzyme uses NADH","Mitochondrial enzyme uses FAD (not NAD)","FAD → 1.5 ATP (same as FADH₂ in chain)"]},
+
+  {id:12,cat:'ministry',topic:'uncouplers',en:"Which protein uses oxidation of NADH and FADH₂ by the respiratory chain in brown adipose tissue to produce heat?",ar:"أي بروتين يستخدم أكسدة NADH وFADH₂ بواسطة السلسلة التنفسية في الأنسجة الدهنية البنية لإنتاج الحرارة؟",options:[
+    {en:"Ubiquitin",ar:"يوبيكويتين"},
+    {en:"Thermogenin",ar:"ترموجينين"},
+    {en:"Glycogenin",ar:"جلايكوجينين"},
+    {en:"Cytochrome C",ar:"سيتوكروم C"},
+    {en:"Coenzyme Q",ar:"إنزيم Q المساعد"}
+  ],correct:1,
+  explanation:"Thermogenin (UCP1) uncouples electron transport from ATP synthesis. The proton gradient drives protons back through thermogenin channels, releasing energy as heat instead of making ATP.",
+  explAr:"الترموجينين (UCP1) يفصل نقل الإلكترونات عن تخليق ATP. يدفع تدرج البروتونات البروتوناتَ عبر قنوات الترموجينين، مطلقاً الطاقة كحرارة بدلاً من تصنيع ATP.",
+  hints:["It's a proton channel in brown fat","Not an enzyme — it's a transport protein","UCP1 = Uncoupling Protein 1"]},
+
+  {id:13,cat:'ministry',topic:'respiratory_chain',en:"Which respiratory chain component does NOT pump protons from the mitochondrial matrix?",ar:"أي مكوّن من السلسلة التنفسية لا يضخ البروتونات من ميتريكس الميتوكوندريا؟",options:[
+    {en:"Complex II",ar:"المركب II"},
+    {en:"Complex III",ar:"المركب III"},
+    {en:"Complex I",ar:"المركب I"},
+    {en:"Complex IV",ar:"المركب IV"},
+    {en:"All of the above",ar:"كل ما ذكر"}
+  ],correct:0,
+  explanation:"Complex II (succinate dehydrogenase) does NOT pump protons. It transfers electrons from FADH₂ to ubiquinone. Complexes I, III, and IV pump protons. This is why FADH₂ (entering at Complex II) yields less ATP than NADH.",
+  explAr:"المركب II (ديهيدروجيناز السكسينات) لا يضخ البروتونات. ينقل الإلكترونات من FADH₂ إلى يوبيكوينون. المركبات I وIII وIV تضخ البروتونات. لهذا ينتج FADH₂ (الداخل من المركب II) ATP أقل من NADH.",
+  hints:["Only Complexes I, III, IV pump protons","Complex II just transfers electrons","That's why FADH₂ yields only 1.5 ATP"]},
+
+  {id:14,cat:'ministry',topic:'respiratory_chain',en:"How many ATP molecules are produced by oxidative phosphorylation for every NADH oxidized?",ar:"كم جزيء ATP يُنتج بالفسفرة التأكسدية عن كل جزيء NADH يُؤكسد؟",options:[
+    {en:"2",ar:"2"},{en:"3",ar:"3"},{en:"1.5",ar:"1.5"},{en:"2.5",ar:"2.5"},{en:"1",ar:"1"}
+  ],correct:3,
+  explanation:"Modern P/O ratio: NADH → 2.5 ATP. This replaces the old value of 3. Based on 10 protons pumped per NADH and ~4 protons needed per ATP (3 for synthesis + 1 for transport).",
+  explAr:"نسبة P/O الحديثة: NADH → 2.5 ATP. يحل هذا محل القيمة القديمة 3. يستند إلى ضخ 10 بروتونات لكل NADH و~4 بروتونات مطلوبة لكل ATP (3 للتخليق + 1 للنقل).",
+  hints:["Old value was 3, current accepted value is 2.5","NADH enters at Complex I → 10 protons pumped","~4 protons needed per ATP"]},
+
+  {id:15,cat:'ministry',topic:'respiratory_chain',en:"Which electron carrier shuttles electrons from both complex I and complex II?",ar:"أي ناقل إلكترونات ينقل الإلكترونات من كل من المركب I والمركب II؟",options:[
+    {en:"NADH",ar:"NADH"},{en:"FADH₂",ar:"FADH₂"},{en:"Cytochrome c",ar:"سيتوكروم c"},{en:"Coenzyme Q",ar:"الإنزيم المساعد Q"},{en:"Oxygen",ar:"الأكسجين"}
+  ],correct:3,
+  explanation:"Coenzyme Q (ubiquinone/CoQ10) is a mobile lipid-soluble carrier in the inner mitochondrial membrane. It accepts electrons from both Complex I and Complex II and transfers them to Complex III.",
+  explAr:"الإنزيم المساعد Q (يوبيكوينون/CoQ10) ناقل متحرك ذائب في الدهن في الغشاء الداخلي للميتوكوندريا. يقبل الإلكترونات من كلٍّ من المركب I والمركب II وينقلها إلى المركب III.",
+  hints:["It's mobile in the inner membrane","Both Complex I and II feed into it","Cytochrome c shuttles between Complexes III and IV"]},
+
+  {id:16,cat:'ministry',topic:'atp_synthase',en:"Concerning ATP synthase, all of the following are true EXCEPT:",ar:"بخصوص ATP سينثيز، جميع ما يلي صحيح إلا:",options:[
+    {en:"Located in the inner mitochondrial membrane",ar:"يقع في الغشاء الداخلي للميتوكوندريا"},
+    {en:"Requires a proton motive force to form ATP",ar:"يحتاج قوة دافعة بروتونية لتكوين ATP"},
+    {en:"ATP is produced when part of ATP synthase rotates",ar:"يُنتج ATP عند دوران جزء من ATP سينثيز"},
+    {en:"F₀ contains the phosphorylation mechanism",ar:"F₀ يحتوي على آلية الفسفرة"},
+    {en:"F₁ projects into the matrix",ar:"F₁ يبرز إلى الميتريكس"}
+  ],correct:3,
+  explanation:"F₁ (NOT F₀) contains the phosphorylation mechanism. F₁ has the catalytic α₃β₃ hexamer where ATP synthesis occurs. F₀ is the transmembrane proton channel/rotor that drives F₁ rotation.",
+  explAr:"F₁ (وليس F₀) يحتوي على آلية الفسفرة. F₁ يحتوي على الهيكساميرα₃β₃ الحفاز الذي يحدث فيه تخليق ATP. F₀ هو القناة البروتونية عبر الغشاء/الدوار الذي يدفع دوران F₁.",
+  hints:["F₀ = membrane channel (protons)","F₁ = catalytic head (makes ATP)","The phosphorylation site is on F₁ beta subunits"]},
+
+  {id:17,cat:'ministry',topic:'respiratory_chain',en:"Regarding respiratory chain control, which statement is true?",ar:"بخصوص التحكم في السلسلة التنفسية، أي العبارات صحيحة؟",options:[
+    {en:"High ATP levels enhance ATP synthase activity",ar:"مستويات ATP العالية تعزز نشاط ATP سينثيز"},
+    {en:"It depends on the concentration of ADP and inorganic phosphate",ar:"يعتمد على تركيز ADP والفوسفات غير العضوي"},
+    {en:"Slow rate of phosphorylation results in fast NADH/FADH₂ oxidation",ar:"معدل الفسفرة البطيء ينتج أكسدة سريعة لـ NADH/FADH₂"},
+    {en:"Calcium ions reduce ATP synthase activity",ar:"أيونات الكالسيوم تقلل نشاط ATP سينثيز"},
+    {en:"All of the above",ar:"كل ما ذكر"}
+  ],correct:1,
+  explanation:"Respiratory chain rate depends on ADP and Pi availability (respiratory control). When ADP is high (low energy), chain runs fast. When ATP is high (ADP low), chain slows. This maintains energy homeostasis.",
+  explAr:"معدل السلسلة التنفسية يعتمد على توفر ADP والفوسفات غير العضوي (التحكم التنفسي). عند ارتفاع ADP (طاقة منخفضة)، تعمل السلسلة بسرعة. عند ارتفاع ATP (ADP منخفض)، تتباطأ السلسلة.",
+  hints:["High ADP = more ATP needed = chain speeds up","High ATP = chain slows down (product inhibition)","ADP is the key regulator"]},
+
+  {id:18,cat:'ministry',topic:'respiratory_chain',en:"Which of the following can inhibit Complex IV of the respiratory chain?",ar:"أي مما يلي يستطيع تثبيط المركب IV من السلسلة التنفسية؟",options:[
+    {en:"Cyanide",ar:"السيانيد"},
+    {en:"Amobarbital",ar:"أموباربيتال"},
+    {en:"Malonate",ar:"المالونات"},
+    {en:"Atractyloside",ar:"الأتراكتيلوسيد"},
+    {en:"Oligomycin",ar:"الأوليغومايسين"}
+  ],correct:0,
+  explanation:"Cyanide (CN⁻) binds to the Fe³⁺ (ferric) form of cytochrome a₃ in Complex IV, blocking O₂ reduction. CO and H₂S also inhibit Complex IV. Amobarbital blocks Complex I, Malonate blocks Complex II, Atractyloside blocks ANT transport.",
+  explAr:"السيانيد (CN⁻) يرتبط بالشكل الثلاثي Fe³⁺ لسيتوكروم a₃ في المركب IV، يمنع اختزال O₂. CO وH₂S أيضاً يثبطان المركب IV. الأموباربيتال يحجب المركب I، المالونات يحجب المركب II، الأتراكتيلوسيد يحجب نقل ANT.",
+  hints:["Cyanide = Complex IV inhibitor (classic exam question)","'Cya' in Cyanide = 'blocks oxygen binding'","CO also blocks Complex IV (same mechanism)"]},
+
+  // === METABOLISM / FED & FASTING ===
+  {id:19,cat:'source',topic:'metabolism',en:"Which statement about fed and fasting metabolic states is correct?",ar:"أي عبارة عن الحالات الأيضية للأكل والصيام صحيحة؟",options:[
+    {en:"In fasting, glucagon increases lipoprotein lipase in adipose tissue",ar:"في الصيام، الجلوكاجون يزيد نشاط ليباز البروتين الدهني في الأنسجة الدهنية"},
+    {en:"In fasting, glucagon increases glycogen synthesis from glucose",ar:"في الصيام، الجلوكاجون يزيد تخليق الجليكوجين من الجلوكوز"},
+    {en:"In fed state, insulin increases glycogen breakdown to maintain blood glucose",ar:"في حالة الأكل، الأنسولين يزيد تحلل الجليكوجين للحفاظ على جلوكوز الدم"},
+    {en:"In fed state, there is decreased insulin secretion in response to increased portal glucose",ar:"في حالة الأكل، يقل إفراز الأنسولين استجابةً لارتفاع جلوكوز الوريد البابي"},
+    {en:"Ketone bodies are synthesized in liver in fasting state; increases with starvation",ar:"تُصنَّع الأجسام الكيتونية في الكبد في حالة الصيام؛ وتزيد مع الجوع المطوّل"}
+  ],correct:4,
+  explanation:"During fasting/starvation, the liver produces ketone bodies (β-hydroxybutyrate, acetoacetate) from acetyl-CoA derived from fatty acid β-oxidation. As starvation extends, ketogenesis increases significantly.",
+  explAr:"خلال الصيام/الجوع، يُنتج الكبد الأجسام الكيتونية (β-هيدروكسي بيوتيرات، أسيتواسيتات) من أسيتيل-CoA المشتق من β-أكسدة الأحماض الدهنية. مع امتداد الجوع، يزيد الكيتوجينيسيس بشكل ملحوظ.",
+  hints:["Ketogenesis happens in liver, not muscle","Glucagon promotes glycogen BREAKDOWN (not synthesis)","Insulin DECREASES (not increases) glycogen breakdown"]},
+
+  {id:20,cat:'source',topic:'metabolism',en:"Which statement about fed and fasting metabolic states is correct?",ar:"أي عبارة عن الحالات الأيضية للأكل والصيام صحيحة؟",options:[
+    {en:"In fed state, muscle takes up glucose via glucagon-stimulated transport",ar:"في حالة الأكل، العضلات تأخذ الجلوكوز عبر النقل المحفوز بالجلوكاجون"},
+    {en:"In fed state, glucagon secretion increases in response to portal glucose",ar:"في حالة الأكل، يزيد إفراز الجلوكاجون استجابةً لجلوكوز الوريد البابي"},
+    {en:"In fed state, insulin acts to increase glycogen synthesis from glucose",ar:"في حالة الأكل، الأنسولين يزيد تخليق الجليكوجين من الجلوكوز"},
+    {en:"Plasma glucose is maintained in starvation by gluconeogenesis from ketone bodies",ar:"يُحافَظ على جلوكوز البلازما في الجوع بتكوين الجلوكوز من الأجسام الكيتونية"},
+    {en:"There is an increase in metabolic rate in the fasting state",ar:"يزيد معدل الأيض في حالة الصيام"}
+  ],correct:2,
+  explanation:"Insulin promotes glycogen synthesis (glycogenesis) in liver and muscle. In the fed state, glucose enters via GLUT4 (insulin-stimulated) in muscle. Glucagon is suppressed (not stimulated) by glucose.",
+  explAr:"الأنسولين يعزز تخليق الجليكوجين في الكبد والعضلات. في حالة الأكل، يدخل الجلوكوز عبر GLUT4 (المحفوز بالأنسولين) في العضلات. الجلوكاجون يُثبَّط (لا يُحفَّز) بالجلوكوز.",
+  hints:["Muscle glucose uptake = insulin-stimulated GLUT4","Glucagon is the fasting hormone (low after eating)","Insulin → glycogenesis (storage mode)"]},
+
+  {id:21,cat:'source',topic:'metabolism',en:"Which statement about fed and fasting states is correct?",ar:"أي عبارة عن حالتي الأكل والصيام صحيحة؟",options:[
+    {en:"In fasting, liver synthesizes glucose from amino acids",ar:"في الصيام، يُصنِّع الكبد الجلوكوز من الأحماض الأمينية"},
+    {en:"In fed state, adipose takes up glucose via glucagon-stimulated transport",ar:"في حالة الأكل، تأخذ الأنسجة الدهنية الجلوكوز عبر النقل المحفوز بالجلوكاجون"},
+    {en:"Ketone bodies are synthesized in muscle during fasting",ar:"تُصنَّع الأجسام الكيتونية في العضلات خلال الصيام"},
+    {en:"Ketone bodies provide alternative fuel for red blood cells",ar:"الأجسام الكيتونية توفر وقوداً بديلاً لخلايا الدم الحمراء"},
+    {en:"Plasma glucose maintained in starvation by gluconeogenesis from fatty acids",ar:"يُحافَظ على جلوكوز البلازما في الجوع بتكوين الجلوكوز من الأحماض الدهنية"}
+  ],correct:0,
+  explanation:"During fasting, the liver performs gluconeogenesis using amino acids (especially alanine from muscle), glycerol from fat breakdown, and lactate. RBCs cannot use ketone bodies (no mitochondria). Fatty acids cannot be converted to glucose.",
+  explAr:"خلال الصيام، يقوم الكبد بتكوين الجلوكوز باستخدام الأحماض الأمينية (خاصة الألانين من العضلات)، الجلسيرول من تحلل الدهون، واللاكتات. خلايا الدم الحمراء لا تستطيع استخدام الأجسام الكيتونية (لا ميتوكوندريا). الأحماض الدهنية لا يمكن تحويلها إلى جلوكوز.",
+  hints:["Liver is the main gluconeogenesis organ","RBCs have no mitochondria → can't use ketones","Fatty acids: even carbons → can't make glucose"]},
+
+  {id:22,cat:'source',topic:'metabolism',en:"Which statement about fed and fasting metabolic states is correct?",ar:"أي عبارة عن الحالات الأيضية للأكل والصيام صحيحة؟",options:[
+    {en:"Adipose tissue synthesizes glucose from triglycerol glycerol in fasting",ar:"تُصنِّع الأنسجة الدهنية الجلوكوز من جلسيرول الدهون الثلاثية في الصيام"},
+    {en:"Adipose tissue synthesizes ketone bodies in fasting",ar:"تُصنِّع الأنسجة الدهنية الأجسام الكيتونية في الصيام"},
+    {en:"Main fuel for red blood cells in fasting is fatty acids",ar:"الوقود الرئيسي لخلايا الدم الحمراء في الصيام هو الأحماض الدهنية"},
+    {en:"Ketone bodies provide main fuel for CNS in fasting",ar:"الأجسام الكيتونية توفر الوقود الرئيسي للجهاز العصبي المركزي في الصيام"},
+    {en:"In prolonged starvation, gluconeogenesis in liver uses amino acids from muscle protein",ar:"في الجوع المطوّل، يستخدم تكوين الجلوكوز في الكبد الأحماض الأمينية من بروتينات العضلات"}
+  ],correct:4,
+  explanation:"In prolonged starvation, muscle protein is broken down releasing amino acids (mainly alanine and glutamine) that travel to the liver for gluconeogenesis. This maintains blood glucose for glucose-dependent tissues.",
+  explAr:"في الجوع المطوّل، تتحلل بروتينات العضلات محررةً أحماض أمينية (خاصة الألانين والجلوتامين) تنتقل إلى الكبد لتكوين الجلوكوز. هذا يحافظ على جلوكوز الدم للأنسجة المعتمدة على الجلوكوز.",
+  hints:["Muscle proteins → amino acids → liver gluconeogenesis","In early fasting: glycogen used first","In prolonged starvation: muscle wasting occurs"]},
+
+  {id:23,cat:'source',topic:'metabolism',en:"Which statement about fed and fasting metabolic states is correct?",ar:"أي عبارة عن الحالات الأيضية للأكل والصيام صحيحة؟",options:[
+    {en:"Fatty acids and TG are synthesized in liver in fasting",ar:"تُصنَّع الأحماض الدهنية والدهون الثلاثية في الكبد في الصيام"},
+    {en:"In fasting, CNS mainly uses fatty acids from adipose",ar:"في الصيام، يستخدم الجهاز العصبي المركزي بشكل رئيسي الأحماض الدهنية من الأنسجة الدهنية"},
+    {en:"In fasting, main metabolic fuel for most tissues is fatty acids from adipose",ar:"في الصيام، الوقود الأيضي الرئيسي لمعظم الأنسجة هو الأحماض الدهنية من الأنسجة الدهنية"},
+    {en:"In fed state, muscle cannot take up glucose because transport is glucagon-stimulated",ar:"في حالة الأكل، لا تستطيع العضلات أخذ الجلوكوز لأن النقل محفوز بالجلوكاجون"},
+    {en:"Gluconeogenesis maintaining plasma glucose occurs in adipose tissue in starvation",ar:"تكوين الجلوكوز الذي يحافظ على جلوكوز البلازما يحدث في الأنسجة الدهنية في الجوع"}
+  ],correct:2,
+  explanation:"In the fasting state, adipose tissue releases free fatty acids (via lipolysis). Most tissues switch to fatty acid oxidation, sparing glucose for glucose-dependent tissues (brain initially, RBCs always). The CNS uses ketones in prolonged fasting.",
+  explAr:"في حالة الصيام، تُطلق الأنسجة الدهنية الأحماض الدهنية الحرة (عبر التحلل الدهني). معظم الأنسجة تتحول إلى أكسدة الأحماض الدهنية، مدخرةً الجلوكوز للأنسجة المعتمدة عليه.",
+  hints:["Fasting = fatty acid mobilization from adipose","Brain initially needs glucose, switches to ketones","Fatty acids → main fuel for muscle, heart, liver"]},
+
+  // === MINISTRY QUESTIONS (Metabolism) ===
+  {id:24,cat:'ministry',topic:'starvation',en:"Which of the following does NOT occur in prolonged starvation?",ar:"أي مما يلي لا يحدث في الجوع المطوّل؟",options:[
+    {en:"Depletion of adipose tissue reserve",ar:"استنفاد احتياطي الأنسجة الدهنية"},
+    {en:"Increase in the net rate of protein catabolism",ar:"زيادة في معدل تحلل البروتينات الصافي"},
+    {en:"Increase in the net rate of glycogenesis",ar:"زيادة في معدل تكوين الجليكوجين الصافي"},
+    {en:"Ketogenesis",ar:"الكيتوجينيسيس"},
+    {en:"Emaciation",ar:"الهزال"}
+  ],correct:2,
+  explanation:"Glycogenesis (glycogen synthesis) does NOT occur in prolonged starvation. Glycogen stores are depleted early. All other options occur: fat reserves are depleted, muscle protein is catabolized, ketone bodies are produced, and the patient becomes emaciated.",
+  explAr:"لا يحدث تكوين الجليكوجين (تخليق الجليكوجين) في الجوع المطوّل. تُستنفد مخازن الجليكوجين مبكراً. جميع الخيارات الأخرى تحدث: تُستنفد احتياطيات الدهون، تتحلل بروتينات العضلات، تُنتج الأجسام الكيتونية، ويصبح المريض هزيلاً.",
+  hints:["Glycogen is depleted EARLY in fasting","Cannot make glycogen without food","All energy sources are mobilized, not stored"]},
+
+  {id:25,cat:'ministry',topic:'fat_metabolism',en:"The term 'β-oxidation' refers to which process?",ar:"مصطلح 'β-أكسدة' يشير إلى أي عملية؟",options:[
+    {en:"Breakdown of triglycerides to fatty acids",ar:"تحلل الدهون الثلاثية إلى أحماض دهنية"},
+    {en:"Breakdown of acyl-CoA to acetyl-CoA",ar:"تحلل أسيل-CoA إلى أسيتيل-CoA"},
+    {en:"Breakdown of triglycerides to acetyl-CoA",ar:"تحلل الدهون الثلاثية إلى أسيتيل-CoA"},
+    {en:"Breakdown of acetyl-CoA to CO₂",ar:"تحلل أسيتيل-CoA إلى CO₂"},
+    {en:"Breakdown of pyruvate to acetyl-CoA",ar:"تحلل البيروفات إلى أسيتيل-CoA"}
+  ],correct:1,
+  explanation:"β-oxidation is the sequential removal of 2-carbon acetyl-CoA units from activated fatty acids (acyl-CoA). Each cycle produces 1 FADH₂, 1 NADH, and 1 acetyl-CoA. Named because oxidation occurs at the β-carbon.",
+  explAr:"β-الأكسدة هي الإزالة المتسلسلة لوحدات أسيتيل-CoA ثنائية الكربون من الأحماض الدهنية المنشطة (أسيل-CoA). كل دورة تُنتج 1 FADH₂ و1 NADH و1 أسيتيل-CoA. سُميت كذلك لأن الأكسدة تحدث عند الكربون β.",
+  hints:["'β' refers to the 2nd carbon of the fatty acid","Products: NADH + FADH₂ + acetyl-CoA per cycle","Lipolysis (not β-oxidation) breaks TG → fatty acids"]},
+
+  {id:26,cat:'ministry',topic:'fatty_acid_synthesis',en:"De novo synthesis of fatty acids occurs in:",ar:"يحدث تخليق الأحماض الدهنية الجديد في:",options:[
+    {en:"Cytosol",ar:"السيتوبلازم"},
+    {en:"Mitochondria",ar:"الميتوكوندريا"},
+    {en:"Microsomes",ar:"الميكروسومات"},
+    {en:"Mitochondria and cytosol",ar:"الميتوكوندريا والسيتوبلازم"},
+    {en:"Ribosomes",ar:"الريبوسومات"}
+  ],correct:0,
+  explanation:"Fatty acid synthesis (de novo) occurs in the cytosol, catalyzed by fatty acid synthase (FAS). Malonyl-CoA is the key intermediate. The process requires NADPH (from pentose phosphate pathway) and occurs in liver, adipose tissue, and lactating mammary glands.",
+  explAr:"يحدث تخليق الأحماض الدهنية (الجديد) في السيتوبلازم، بواسطة سينثيز الأحماض الدهنية (FAS). الملونيل-CoA هو الوسيط الرئيسي. تتطلب العملية NADPH (من مسار فوسفات البنتوز) وتحدث في الكبد والأنسجة الدهنية والغدد الثديية المرضعة.",
+  hints:["Fatty acid SYNTHESIS = cytosol","Fatty acid OXIDATION (β-ox) = mitochondria","Key enzyme: acetyl-CoA carboxylase (uses biotin)"]},
+
+  {id:27,cat:'ministry',topic:'glycogen',en:"Liver glycogen contributes to blood glucose maintenance but muscle glycogen does not, because muscle lacks:",ar:"يُسهم جليكوجين الكبد في الحفاظ على جلوكوز الدم بينما لا يُسهم جليكوجين العضلات، لأن العضلات تفتقر إلى:",options:[
+    {en:"Glycogen phosphorylase",ar:"فوسفوريلاز الجليكوجين"},
+    {en:"Hexokinase",ar:"الهيكسوكيناز"},
+    {en:"Debranching enzyme",ar:"إنزيم إزالة التفرع"},
+    {en:"Glycogen synthase",ar:"سينثيز الجليكوجين"},
+    {en:"Glucose-6-phosphatase",ar:"جلوكوز-6-فوسفاتاز"}
+  ],correct:4,
+  explanation:"Muscle lacks glucose-6-phosphatase. After glycogenolysis, glucose-6-phosphate cannot be dephosphorylated to free glucose in muscle (it enters glycolysis instead). The liver has G-6-Pase → releases free glucose into blood.",
+  explAr:"العضلات تفتقر إلى جلوكوز-6-فوسفاتاز. بعد تحلل الجليكوجين، لا يمكن إزالة فسفرة جلوكوز-6-فوسفات إلى جلوكوز حر في العضلات (يدخل التحلل السكري بدلاً من ذلك). الكبد يمتلك G-6-Pase → يُطلق جلوكوزاً حراً في الدم.",
+  hints:["Key enzyme for blood glucose: G-6-Phosphatase","Only liver and kidney have this enzyme","Muscle glucose-6-P enters glycolysis for energy"]},
+
+  {id:28,cat:'ministry',topic:'gluconeogenesis',en:"Which amino acid is released from muscle to liver for gluconeogenesis?",ar:"أي حمض أميني يُطلق من العضلات إلى الكبد لتكوين الجلوكوز؟",options:[
+    {en:"Valine",ar:"فالين"},{en:"Glutamine",ar:"جلوتامين"},{en:"Alanine",ar:"ألانين"},{en:"Glutamate",ar:"جلوتامات"},{en:"Aspartate",ar:"أسبارتات"}
+  ],correct:2,
+  explanation:"Alanine is the primary gluconeogenic amino acid from muscle (glucose-alanine cycle). Pyruvate + amino group → alanine in muscle → travels to liver → alanine aminotransferase converts it back to pyruvate → gluconeogenesis. Glutamine is released more from gut.",
+  explAr:"الألانين هو الحمض الأميني الرئيسي لتكوين الجلوكوز من العضلات (دورة الجلوكوز-الألانين). بيروفات + مجموعة أمينية → ألانين في العضلات → ينتقل إلى الكبد → ترانسأميناز الألانين يحوله مرة أخرى إلى بيروفات → تكوين الجلوكوز.",
+  hints:["Glucose-alanine cycle: muscle → liver","Alanine from pyruvate transamination","Glutamine is the GI tract's main release"]},
+
+  {id:29,cat:'ministry',topic:'hormones',en:"The hormone which increases uptake of glucose in skeletal muscle and adipose tissue is:",ar:"الهرمون الذي يزيد امتصاص الجلوكوز في العضلات الهيكلية والأنسجة الدهنية هو:",options:[
+    {en:"Insulin",ar:"الأنسولين"},{en:"Glucagon",ar:"الجلوكاجون"},{en:"Melatonin",ar:"الميلاتونين"},{en:"Cortisol",ar:"الكورتيزول"},{en:"Epinephrine",ar:"الإبينيفرين"}
+  ],correct:0,
+  explanation:"Insulin stimulates GLUT4 translocation to the cell surface in muscle and adipose tissue, allowing glucose uptake. Glucagon acts mainly on the liver. Cortisol and epinephrine have counter-regulatory effects.",
+  explAr:"الأنسولين يحفز انتقال GLUT4 إلى سطح الخلية في العضلات والأنسجة الدهنية، مما يسمح بامتصاص الجلوكوز. الجلوكاجون يعمل بشكل رئيسي على الكبد. الكورتيزول والإبينيفرين لها تأثيرات عكسية.",
+  hints:["GLUT4 is insulin-sensitive","GLUT2 (liver) doesn't need insulin","Epinephrine actually raises blood glucose"]},
+
+  {id:30,cat:'ministry',topic:'diabetes',en:"In uncontrolled type I diabetes mellitus, ketosis may be severe enough to cause:",ar:"في داء السكري من النوع الأول غير المسيطر عليه، قد يكون الكيتوزيس حاداً بما يكفي لإحداث:",options:[
+    {en:"Lactic acidosis",ar:"الحماض اللاكتيكي"},
+    {en:"Pyruvic acidosis",ar:"الحماض البيروفيكي"},
+    {en:"Alkalosis",ar:"القلوية"},
+    {en:"Uremia",ar:"البولينا الدموية"},
+    {en:"Ketoacidosis",ar:"الحماض الكيتوني"}
+  ],correct:4,
+  explanation:"In T1DM, absent insulin → uncontrolled lipolysis + glucagon excess → massive ketogenesis. Accumulation of acetoacetate and β-hydroxybutyrate (weak acids) causes metabolic acidosis = diabetic ketoacidosis (DKA). Life-threatening if untreated.",
+  explAr:"في السكري النوع الأول، غياب الأنسولين → تحلل دهني غير منضبط + فائض من الجلوكاجون → كيتوجينيسيس ضخم. تراكم الأسيتواسيتات وβ-هيدروكسي بيوتيرات (أحماض ضعيفة) يسبب الحماض الأيضي = الحماض الكيتوني السكري (DKA). مهدد للحياة إذا لم يُعالج.",
+  hints:["No insulin → fat mobilization unchecked","Ketone bodies are acids → acidosis","Classic DKA: Kussmaul breathing, fruity breath"]},
+
+  {id:31,cat:'ministry',topic:'amino_acids',en:"Which amino acid produces pyruvate upon transamination?",ar:"أي حمض أميني ينتج البيروفات عند التأمين المشترك؟",options:[
+    {en:"Isoleucine",ar:"إيزولوسين"},{en:"Alanine",ar:"ألانين"},{en:"Leucine",ar:"لوسين"},{en:"Aspartate",ar:"أسبارتات"},{en:"Valine",ar:"فالين"}
+  ],correct:1,
+  explanation:"Alanine + α-ketoglutarate ⇌ pyruvate + glutamate (catalyzed by ALT/GPT). Aspartate transamination → oxaloacetate. Alanine is the only common amino acid whose carbon skeleton is pyruvate.",
+  explAr:"الألانين + α-كيتوجلوتارات ⇌ البيروفات + الجلوتامات (بواسطة ALT/GPT). أمين الأسبارتات → أوكسالواسيتات. الألانين هو الحمض الأميني الشائع الوحيد الذي هيكله الكربوني هو البيروفات.",
+  hints:["Alanine = 3-carbon amino acid (same as pyruvate)","ALT enzyme: alanine → pyruvate","Aspartate → oxaloacetate (4 carbons)"]},
+
+  {id:32,cat:'ministry',topic:'glycolysis',en:"All of the following metabolic pathways operate within mitochondria EXCEPT:",ar:"جميع المسارات الأيضية التالية تعمل داخل الميتوكوندريا إلا:",options:[
+    {en:"The citric acid cycle",ar:"دورة حمض الستريك"},
+    {en:"Ketogenesis",ar:"الكيتوجينيسيس"},
+    {en:"β-Oxidation of fatty acids",ar:"β-أكسدة الأحماض الدهنية"},
+    {en:"Glycolysis",ar:"التحلل السكري"},
+    {en:"The respiratory chain",ar:"السلسلة التنفسية"}
+  ],correct:3,
+  explanation:"Glycolysis occurs in the cytosol (cytoplasm). All other listed pathways occur in mitochondria: TCA cycle (matrix), β-oxidation (matrix), ketogenesis (matrix), respiratory chain (inner mitochondrial membrane).",
+  explAr:"يحدث التحلل السكري في السيتوبلازم. جميع المسارات المذكورة الأخرى تحدث في الميتوكوندريا: دورة TCA (الميتريكس)، β-الأكسدة (الميتريكس)، الكيتوجينيسيس (الميتريكس)، السلسلة التنفسية (الغشاء الداخلي للميتوكوندريا).",
+  hints:["Glycolysis: cytoplasm","TCA, β-ox, ketogenesis: mitochondria matrix","'Glyco' = glucose → occurs before mitochondria"]},
+
+  // === EXTRA / WAZARI QUESTIONS ===
+  {id:33,cat:'extra',topic:'metabolism',en:"Which best describes the daily requirement of metabolic fuel?",ar:"أي مما يلي يصف بشكل أفضل الاحتياج اليومي للوقود الأيضي؟",options:[
+    {en:"Mostly constant throughout the day",ar:"ثابت في معظم اليوم"},
+    {en:"Higher after main meals",ar:"أعلى بعد الوجبات الرئيسية"},
+    {en:"Higher in the evening",ar:"أعلى في المساء"},
+    {en:"Higher in the morning",ar:"أعلى في الصباح"},
+    {en:"Lower after main meals",ar:"أقل بعد الوجبات الرئيسية"}
+  ],correct:0,
+  explanation:"The body's overall metabolic fuel requirement remains relatively constant throughout the day (basal metabolic rate + activity). However, the SOURCE of fuel shifts: fed state = glucose/amino acids, fasting = fatty acids/ketones. Total energy need is roughly constant.",
+  explAr:"يظل الاحتياج الكلي للوقود الأيضي للجسم ثابتاً نسبياً طوال اليوم (معدل الأيض الأساسي + النشاط). ومع ذلك، يتغير مصدر الوقود: حالة الأكل = جلوكوز/أحماض أمينية، الصيام = أحماض دهنية/أجسام كيتونية.",
+  hints:["Total energy need = constant","Source of fuel changes, not total amount","BMR is constant regardless of eating"]},
+
+  {id:34,cat:'extra',topic:'metabolism',en:"Which metabolic pathway does NOT occur in skeletal muscle?",ar:"أي مسار أيضي لا يحدث في العضلات الهيكلية؟",options:[
+    {en:"Ketogenesis",ar:"الكيتوجينيسيس"},
+    {en:"Glycogenesis",ar:"تكوين الجليكوجين"},
+    {en:"Glycogenolysis",ar:"تحلل الجليكوجين"},
+    {en:"Protein degradation",ar:"تحلل البروتينات"},
+    {en:"Protein synthesis",ar:"تخليق البروتينات"}
+  ],correct:0,
+  explanation:"Ketogenesis occurs ONLY in the liver (hepatocytes). Muscle can oxidize fatty acids but lacks the mitochondrial enzyme 3-HMG-CoA synthase needed to produce ketone bodies. All other pathways occur in skeletal muscle.",
+  explAr:"يحدث الكيتوجينيسيس فقط في الكبد (خلايا الكبد). يمكن للعضلات أكسدة الأحماض الدهنية لكنها تفتقر إلى إنزيم 3-HMG-CoA سينثيز الميتوكوندري اللازم لإنتاج الأجسام الكيتونية.",
+  hints:["Ketogenesis = liver only","Muscle can USE ketones but not MAKE them","HMG-CoA synthase (mitochondrial) only in liver"]},
+
+  {id:35,cat:'extra',topic:'glycolysis',en:"Which enzyme represents the most important control element of glycolysis?",ar:"أي إنزيم يُمثل أهم عنصر تحكم في التحلل السكري؟",options:[
+    {en:"Phosphofructokinase",ar:"فوسفوفركتوكيناز"},
+    {en:"Aldolase",ar:"الدولاز"},
+    {en:"Glyceraldehyde-3-phosphate dehydrogenase",ar:"ديهيدروجيناز جليسرالدهيد-3-فوسفات"},
+    {en:"Phosphoglycerate kinase",ar:"فوسفوجليسيرات كيناز"},
+    {en:"Enolase",ar:"إينولاز"}
+  ],correct:0,
+  explanation:"Phosphofructokinase-1 (PFK-1) is the main regulatory enzyme of glycolysis. It catalyzes the committed (irreversible) step: fructose-6-phosphate → fructose-1,6-bisphosphate. Inhibited by ATP, citrate. Activated by AMP, ADP, fructose-2,6-bisphosphate.",
+  explAr:"فوسفوفركتوكيناز-1 (PFK-1) هو الإنزيم التنظيمي الرئيسي للتحلل السكري. يحفز الخطوة الملتزمة (غير القابلة للانعكاس): فركتوز-6-فوسفات → فركتوز-1،6-بيسفوسفات. مثبط بـ ATP والسيترات. محفز بـ AMP وADP وفركتوز-2،6-بيسفوسفات.",
+  hints:["PFK-1 = committed step of glycolysis","Inhibited by ATP (high energy) and citrate","Activated by AMP (low energy)"]},
+
+  {id:36,cat:'extra',topic:'tca_cycle',en:"Which TCA cycle enzyme is regulated by oxaloacetate concentration?",ar:"أي إنزيم في دورة TCA ينظمه تركيز الأوكسالواسيتات؟",options:[
+    {en:"Citrate synthase",ar:"سيترات سينثيز"},
+    {en:"Aconitase",ar:"أكونيتاز"},
+    {en:"Isocitrate dehydrogenase",ar:"ديهيدروجيناز الإيزوسيترات"},
+    {en:"α-ketoglutarate dehydrogenase",ar:"ديهيدروجيناز α-كيتوجلوتارات"},
+    {en:"Succinate thiokinase",ar:"ثيوكيناز السكسينات"}
+  ],correct:0,
+  explanation:"Citrate synthase is regulated by OAA concentration (it combines acetyl-CoA + OAA → citrate). High OAA drives the reaction forward. Also inhibited by its product citrate (product inhibition) and by ATP, NADH.",
+  explAr:"ينظم تركيز OAA إنزيمَ سيترات سينثيز (يجمع أسيتيل-CoA + OAA → سيترات). OAA العالي يدفع التفاعل للأمام. يُثبَّط أيضاً بمنتجه السيترات (تثبيط المنتج) وبـ ATP وNADH.",
+  hints:["Citrate synthase: acetyl-CoA + OAA → citrate","OAA is a substrate → more OAA = faster reaction","Also inhibited by NADH and ATP"]},
+
+  {id:37,cat:'extra',topic:'tca_cycle',en:"Which TCA cycle intermediate is formed by catabolism of arginine, glutamate, glutamine, histidine, and proline?",ar:"أي وسيط من دورة TCA يتكون من تقويض الأرجينين والجلوتامات والجلوتامين والهيستيدين والبرولين؟",options:[
+    {en:"Succinyl-CoA",ar:"سكسينيل-CoA"},
+    {en:"Alpha-ketoglutarate",ar:"ألفا-كيتوجلوتارات"},
+    {en:"Oxaloacetate",ar:"أوكسالواسيتات"},
+    {en:"Fumarate",ar:"فيومارات"},
+    {en:"Malate",ar:"مالات"}
+  ],correct:1,
+  explanation:"All five amino acids (Arg, Glu, Gln, His, Pro) are ultimately converted to glutamate, which is then converted to α-ketoglutarate (α-KG) by transamination or glutamate dehydrogenase. α-KG enters the TCA cycle.",
+  explAr:"جميع الأحماض الأمينية الخمسة (Arg، Glu، Gln، His، Pro) تُحوَّل في نهاية المطاف إلى جلوتامات، ثم إلى α-كيتوجلوتارات بواسطة ترانسأميناز أو ديهيدروجيناز الجلوتامات. يدخل α-KG دورة TCA.",
+  hints:["All 5 have a 5-carbon chain → glutamate family","Glutamate → α-ketoglutarate by GDH","Mnemonic: GHPQA → glutamate → α-KG"]},
+
+  {id:38,cat:'extra',topic:'glycogen',en:"Which is released from glycogen by the direct action of glycogen phosphorylase?",ar:"أي مما يلي يُطلق من الجليكوجين بالفعل المباشر لفوسفوريلاز الجليكوجين؟",options:[
+    {en:"Glucose",ar:"جلوكوز"},
+    {en:"Glucose-1-phosphate",ar:"جلوكوز-1-فوسفات"},
+    {en:"Glucose-6-phosphate",ar:"جلوكوز-6-فوسفات"},
+    {en:"Galactose-1-phosphate",ar:"جالاكتوز-1-فوسفات"},
+    {en:"Galactose-6-phosphate",ar:"جالاكتوز-6-فوسفات"}
+  ],correct:1,
+  explanation:"Glycogen phosphorylase cleaves α-1,4 bonds using inorganic phosphate (phosphorolysis), releasing glucose-1-phosphate (not free glucose). G-1-P is then converted to G-6-P by phosphoglucomutase.",
+  explAr:"يشق فوسفوريلاز الجليكوجين روابط α-1,4 باستخدام الفوسفات غير العضوي (الفوسفوريليسيس)، مطلقاً جلوكوز-1-فوسفات (وليس جلوكوزاً حراً). يتحول G-1-P إلى G-6-P بواسطة فوسفوجلوكوميوتاز.",
+  hints:["Phosphorylase uses Pi (not water) → phosphorolysis","Product = glucose-1-phosphate (not glucose)","Requires phosphoglucomutase for conversion to G-6-P"]},
+
+  {id:39,cat:'extra',topic:'glycolysis',en:"Which nucleotide activates phosphofructokinase-1 and inhibits fructose-1,6-bisphosphatase?",ar:"أي نيوكليوتيد يُنشِّط فوسفوفركتوكيناز-1 ويثبط فركتوز-1،6-بيسفوسفاتاز؟",options:[
+    {en:"ATP",ar:"ATP"},{en:"ADP",ar:"ADP"},{en:"AMP",ar:"AMP"},{en:"GTP",ar:"GTP"},{en:"CTP",ar:"CTP"}
+  ],correct:2,
+  explanation:"AMP signals low energy (ATP depleted). AMP activates PFK-1 (speed up glycolysis → make more ATP) and inhibits F-1,6-BPase (stop gluconeogenesis). This ensures energy balance: when energy is low, make ATP; don't waste it on gluconeogenesis.",
+  explAr:"AMP يدل على انخفاض الطاقة (استنفاد ATP). AMP يُنشِّط PFK-1 (تسريع التحلل السكري → إنتاج ATP أكثر) ويثبط F-1،6-BPase (إيقاف تكوين الجلوكوز). هذا يضمن توازن الطاقة: عند انخفاض الطاقة، يُنتَج ATP؛ لا تُضيّع على تكوين الجلوكوز.",
+  hints:["AMP = low energy signal","PFK-1 (glycolysis) ↑ + F-1,6-BPase (gluconeogenesis) ↓","Opposite effects: glycolysis ON, gluconeogenesis OFF"]},
+
+  {id:40,cat:'extra',topic:'glycolysis',en:"Glyceraldehyde-3-phosphate formed from fructose metabolism is mostly utilized in:",ar:"جليسرالدهيد-3-فوسفات الناتج من أيض الفركتوز يُستخدم بشكل رئيسي في:",options:[
+    {en:"Glycolysis",ar:"التحلل السكري"},
+    {en:"Glycogenesis",ar:"تكوين الجليكوجين"},
+    {en:"Glycogenolysis",ar:"تحلل الجليكوجين"},
+    {en:"Lipogenesis",ar:"تكوين الدهون"},
+    {en:"Pentose phosphate pathway",ar:"مسار فوسفات البنتوز"}
+  ],correct:3,
+  explanation:"Fructose enters glycolysis via fructose-1-phosphate → DHAP + G3P (by fructose-1-P aldolase). In the liver (where fructose is mainly metabolized), the G3P goes to lipogenesis (fat synthesis) rather than glycolysis, contributing to fatty liver and hypertriglyceridemia.",
+  explAr:"يدخل الفركتوز التحلل السكري عبر فركتوز-1-فوسفات → DHAP + G3P (بواسطة ألدولاز فركتوز-1-P). في الكبد (حيث يُستقلب الفركتوز بشكل رئيسي)، يذهب G3P إلى تكوين الدهون بدلاً من التحلل السكري.",
+  hints:["Fructose is mainly metabolized in liver","Liver converts fructose-derived carbons to fat","This is why excess fructose causes fatty liver"]},
+
+  {id:41,cat:'extra',topic:'metabolism',en:"Which organ performs ketogenesis?",ar:"أي عضو يقوم بعملية الكيتوجينيسيس؟",options:[
+    {en:"Liver",ar:"الكبد"},
+    {en:"Skeletal muscles",ar:"العضلات الهيكلية"},
+    {en:"Brain",ar:"الدماغ"},
+    {en:"Kidney",ar:"الكلية"},
+    {en:"None of the above",ar:"لا شيء مما ذكر"}
+  ],correct:0,
+  explanation:"Ketogenesis occurs exclusively in hepatocyte mitochondria. The key enzyme is HMG-CoA synthase (mitochondrial form). Other tissues can use ketones but cannot produce them.",
+  explAr:"يحدث الكيتوجينيسيس حصراً في ميتوكوندريا خلايا الكبد. الإنزيم الرئيسي هو HMG-CoA سينثيز (الشكل الميتوكوندري). الأنسجة الأخرى يمكنها استخدام الأجسام الكيتونية لكن لا تستطيع إنتاجها.",
+  hints:["Liver = only ketogenesis site","Key enzyme: HMG-CoA synthase (mitochondrial)","Muscles and brain use ketones but can't make them"]},
+
+  {id:42,cat:'extra',topic:'gluconeogenesis',en:"Glucose cannot be synthesized from:",ar:"لا يمكن تصنيع الجلوكوز من:",options:[
+    {en:"Glycerol",ar:"الجلسيرول"},
+    {en:"Odd-chain fatty acids",ar:"الأحماض الدهنية ذات السلاسل الفردية"},
+    {en:"Lactate",ar:"اللاكتات"},
+    {en:"Even-chain fatty acids",ar:"الأحماض الدهنية ذات السلاسل الزوجية"},
+    {en:"Glutamate",ar:"الجلوتامات"}
+  ],correct:3,
+  explanation:"Even-chain fatty acids → only acetyl-CoA → TCA cycle (CO₂ lost) → cannot be used for gluconeogenesis (net). Odd-chain FAs produce propionyl-CoA → succinyl-CoA → enters gluconeogenesis. Glycerol, lactate, and glucogenic amino acids can all become glucose.",
+  explAr:"الأحماض الدهنية ذات السلاسل الزوجية → أسيتيل-CoA فقط → دورة TCA (يُفقد CO₂) → لا يمكن استخدامها لتكوين الجلوكوز. الأحماض الدهنية ذات السلاسل الفردية تُنتج بروبيونيل-CoA → سكسينيل-CoA → تدخل تكوين الجلوكوز. الجلسيرول واللاكتات والأحماض الأمينية الجلوكوجينية يمكن أن تصبح جلوكوزاً.",
+  hints:["Even-chain FAs → only acetyl-CoA (CO₂ released)","Cannot go backwards from TCA cycle to glucose","Odd-chain FAs: propionyl-CoA → succinyl-CoA → gluconeogenesis"]},
+
+  {id:43,cat:'extra',topic:'gluconeogenesis',en:"The carbon skeleton of which amino acids can be used for gluconeogenesis?",ar:"هياكل الكربون لأي الأحماض الأمينية يمكن استخدامها في تكوين الجلوكوز؟",options:[
+    {en:"Cysteine",ar:"سيستئين"},
+    {en:"Aspartate",ar:"أسبارتات"},
+    {en:"Glutamate",ar:"جلوتامات"},
+    {en:"Serine",ar:"سيرين"},
+    {en:"All of the above",ar:"كل ما ذكر"}
+  ],correct:4,
+  explanation:"All four are glucogenic: Cysteine → pyruvate, Aspartate → oxaloacetate, Glutamate → α-ketoglutarate, Serine → pyruvate. All enter gluconeogenesis. Only purely ketogenic amino acids (Leu, Lys) cannot contribute to glucose.",
+  explAr:"جميع الأربعة جلوكوجينية: سيستئين → بيروفات، أسبارتات → أوكسالواسيتات، جلوتامات → α-كيتوجلوتارات، سيرين → بيروفات. جميعها تدخل تكوين الجلوكوز. فقط الأحماض الأمينية الكيتوجينية البحتة (لوسين، ليسين) لا يمكنها المساهمة في الجلوكوز.",
+  hints:["Most amino acids are glucogenic","Only purely ketogenic: Leucine and Lysine","All others → TCA intermediates or pyruvate → glucose"]},
+
+  {id:44,cat:'extra',topic:'glycolysis',en:"The accumulation of citrate from the TCA cycle results in allosteric inhibition of:",ar:"تراكم السيترات الناتج من دورة TCA ينتج عنه تثبيط تفارغي لـ:",options:[
+    {en:"Phosphofructokinase",ar:"فوسفوفركتوكيناز"},
+    {en:"Citrate synthase",ar:"سيترات سينثيز"},
+    {en:"Succinyl-CoA dehydrogenase",ar:"ديهيدروجيناز سكسينيل-CoA"},
+    {en:"Aldolase",ar:"الدولاز"},
+    {en:"Fumarase",ar:"فيومارات هيدراتاز"}
+  ],correct:0,
+  explanation:"Citrate accumulation signals energy surplus. Citrate exits mitochondria to cytosol where it: (1) inhibits PFK-1 (slows glycolysis), (2) activates acetyl-CoA carboxylase (promotes fatty acid synthesis). This links TCA cycle status to glycolysis regulation.",
+  explAr:"تراكم السيترات يُشير إلى وفرة الطاقة. يخرج السيترات من الميتوكوندريا إلى السيتوبلازم حيث: (1) يثبط PFK-1 (يُبطئ التحلل السكري)، (2) يُنشِّط أسيتيل-CoA كربوكسيلاز (يعزز تخليق الأحماض الدهنية).",
+  hints:["Citrate = 'I have enough energy' signal","Goes to cytosol → inhibits PFK-1","Also activates fatty acid synthesis"]},
+
+  {id:45,cat:'extra',topic:'bioenergetics',en:"Concerning compounds with high-energy phosphate bonds, which does NOT contain a high-energy phosphate bond?",ar:"بخصوص المركبات ذات الروابط الفوسفاتية عالية الطاقة، أيها لا يحتوي على رابطة فوسفات عالية الطاقة؟",options:[
+    {en:"AMP",ar:"AMP"},
+    {en:"Carbamoyl phosphate",ar:"كاربامويل فوسفات"},
+    {en:"Creatine phosphate",ar:"كرياتين فوسفات"},
+    {en:"Phosphoenolpyruvate",ar:"فوسفوينولبيروفات"},
+    {en:"ATP",ar:"ATP"}
+  ],correct:0,
+  explanation:"AMP has only one phosphate group and NO high-energy bond. ATP has TWO high-energy bonds (β and γ phosphoanhydride bonds). Carbamoyl phosphate, creatine phosphate, and PEP all have high-energy phosphate bonds (ΔG° < -25 kJ/mol).",
+  explAr:"AMP يحتوي فقط على مجموعة فوسفات واحدة وليس له رابطة عالية الطاقة. ATP له روابطان عاليتا الطاقة (روابط الأنهيدريد بين β وγ). كاربامويل فوسفات، كرياتين فوسفات، وPEP كلها لها روابط فوسفات عالية الطاقة.",
+  hints:["AMP = 1 phosphate, no high-energy bond","ATP has 2 high-energy bonds (β-γ and α-β)","PEP is actually higher energy than ATP"]},
+
+  {id:46,cat:'extra',topic:'atp_synthase',en:"Concerning ATP synthase, which of the following is FALSE?",ar:"بخصوص ATP سينثيز، أي مما يلي خاطئ؟",options:[
+    {en:"Located at the inner mitochondrial membrane",ar:"يقع في الغشاء الداخلي للميتوكوندريا"},
+    {en:"Requires proton motive force to form ATP",ar:"يحتاج قوة دافعة بروتونية لتكوين ATP"},
+    {en:"ATP is produced when part of ATP synthase rotates",ar:"يُنتج ATP عند دوران جزء من ATP سينثيز"},
+    {en:"F₀ contains the phosphorylation mechanism",ar:"F₀ يحتوي على آلية الفسفرة"},
+    {en:"F₁ projects into the matrix",ar:"F₁ يبرز إلى الميتريكس"}
+  ],correct:3,
+  explanation:"F₀ contains the PROTON CHANNEL (transmembrane rotor), NOT the phosphorylation mechanism. F₁ contains the phosphorylation mechanism (catalytic β subunits). This is a classic trap question.",
+  explAr:"F₀ يحتوي على قناة البروتونات (الدوار عبر الغشاء)، وليس آلية الفسفرة. F₁ يحتوي على آلية الفسفرة (الوحدات الفرعية β الحفازة). هذا سؤال مصيدة كلاسيكي.",
+  hints:["F₀ = membrane-embedded rotor (proton channel)","F₁ = soluble catalytic head (makes ATP)","'Phosphorylation mechanism' is F₁, not F₀"]},
+
+  {id:47,cat:'extra',topic:'metabolism',en:"The flux of metabolites through metabolic pathways can be regulated by:",ar:"تدفق المستقلبات عبر المسارات الأيضية يمكن تنظيمه بواسطة:",options:[
+    {en:"Hormones",ar:"الهرمونات"},
+    {en:"Availability of initial substrate",ar:"توفر الركيزة الأولية"},
+    {en:"Cosubstrates or cofactors",ar:"الركائز المساعدة أو العوامل المساعدة"},
+    {en:"Availability and activity of enzymes",ar:"توفر الإنزيمات ونشاطها"},
+    {en:"All of the above",ar:"كل ما ذكر"}
+  ],correct:4,
+  explanation:"Metabolic pathway regulation involves: (1) hormonal signaling (insulin/glucagon), (2) substrate availability (mass action), (3) cofactors (NAD⁺/NADH ratio), (4) enzyme concentration and allosteric regulation. All are important regulatory mechanisms.",
+  explAr:"تنظيم المسار الأيضي يشمل: (1) الإشارة الهرمونية (أنسولين/جلوكاجون)، (2) توفر الركيزة (فعل الكتلة)، (3) العوامل المساعدة (نسبة NAD⁺/NADH)، (4) تركيز الإنزيم والتنظيم التفارغي. جميعها آليات تنظيمية مهمة.",
+  hints:["Multiple levels of regulation exist","Hormones = coarse control; allosteric = fine control","Substrate availability drives mass action kinetics"]},
+
+  {id:48,cat:'extra',topic:'glycolysis',en:"Under anaerobic conditions, which enzyme catalyzes the reaction that replenishes NAD⁺?",ar:"في الظروف اللاهوائية، أي إنزيم يحفز التفاعل الذي يجدد NAD⁺؟",options:[
+    {en:"Pyruvate dehydrogenase",ar:"ديهيدروجيناز البيروفات"},
+    {en:"Phosphoglyceromutase",ar:"فوسفوجليسيرومييتاز"},
+    {en:"Triose phosphate isomerase",ar:"إيزومراز ثلاثي الفوسفات"},
+    {en:"Lactate dehydrogenase",ar:"ديهيدروجيناز اللاكتات"},
+    {en:"Phosphohexose isomerase",ar:"إيزومراز فوسفو-هيكسوز"}
+  ],correct:3,
+  explanation:"Under anaerobic conditions: pyruvate + NADH → lactate + NAD⁺ (catalyzed by LDH). This regenerates NAD⁺ essential for glycolysis to continue. Without NAD⁺ regeneration, glycolysis stops.",
+  explAr:"في الظروف اللاهوائية: بيروفات + NADH → لاكتات + NAD⁺ (بواسطة LDH). هذا يُجدد NAD⁺ الضروري لاستمرار التحلل السكري. بدون تجديد NAD⁺، يتوقف التحلل السكري.",
+  hints:["Anaerobic: NADH must be re-oxidized to NAD⁺","LDH: pyruvate → lactate (uses NADH → makes NAD⁺)","This is why muscle fatigues: lactate accumulates"]},
+
+  {id:49,cat:'extra',topic:'glycogen',en:"Inherited pyruvate kinase and aldolase deficiency in erythrocytes causes:",ar:"النقص الوراثي في بيروفات كيناز والدولاز في كريات الدم الحمراء يسبب:",options:[
+    {en:"Lactic acidosis",ar:"الحماض اللاكتيكي"},
+    {en:"Ketone body formation in erythrocytes",ar:"تكوين الأجسام الكيتونية في كريات الدم الحمراء"},
+    {en:"Hemolytic anemia",ar:"فقر الدم الانحلالي"},
+    {en:"Thiamine deficiency",ar:"نقص الثيامين"},
+    {en:"Pyruvate acidosis",ar:"الحماض البيروفيكي"}
+  ],correct:2,
+  explanation:"RBCs depend entirely on glycolysis for ATP (no mitochondria). Pyruvate kinase or aldolase deficiency → insufficient ATP → RBC membrane cannot be maintained → hemolysis → hemolytic anemia.",
+  explAr:"تعتمد كريات الدم الحمراء كلياً على التحلل السكري للحصول على ATP (لا ميتوكوندريا). نقص بيروفات كيناز أو ألدولاز → ATP غير كافٍ → لا يمكن الحفاظ على غشاء كرية الدم الحمراء → انحلال → فقر الدم الانحلالي.",
+  hints:["RBCs = glycolysis ONLY (no mitochondria)","Glycolysis defect → no ATP → cell lysis","Most common glycolytic enzyme deficiency: pyruvate kinase"]},
+
+  {id:50,cat:'extra',topic:'glycogen',en:"Which statement about glycogen metabolism is correct?",ar:"أي عبارة عن أيض الجليكوجين صحيحة؟",options:[
+    {en:"Glycogen phosphorylase cleaves α-1,6 bonds",ar:"فوسفوريلاز الجليكوجين يشق روابط α-1,6"},
+    {en:"Glycogen synthesis is activated by cAMP",ar:"تخليق الجليكوجين يُنشَّط بـ cAMP"},
+    {en:"Calcium ions inhibit glycogen phosphorylase",ar:"أيونات الكالسيوم تثبط فوسفوريلاز الجليكوجين"},
+    {en:"Glycogen phosphorylase is activated by phosphorylation",ar:"فوسفوريلاز الجليكوجين يُنشَّط بالفسفرة"},
+    {en:"Glucagon enhances glycogen synthase",ar:"الجلوكاجون يعزز سينثيز الجليكوجين"}
+  ],correct:3,
+  explanation:"Glycogen phosphorylase is activated by phosphorylation (by phosphorylase kinase, which is activated by cAMP cascade or Ca²⁺). cAMP INHIBITS glycogen synthase (via PKA). Phosphorylase cleaves α-1,4 bonds (not α-1,6).",
+  explAr:"فوسفوريلاز الجليكوجين يُنشَّط بالفسفرة (بواسطة كيناز الفوسفوريلاز، الذي يُنشَّط بواسطة سلسلة cAMP أو Ca²⁺). cAMP يثبط سينثيز الجليكوجين (عبر PKA). الفوسفوريلاز يشق روابط α-1,4 (وليس α-1,6).",
+  hints:["Phosphorylase a (active) = phosphorylated form","cAMP → PKA → phosphorylase kinase → phosphorylase (active)","α-1,6 bonds cleaved by debranching enzyme"]},
+
+  {id:51,cat:'extra',topic:'bioenergetics',en:"Regarding bioenergetics, which statement is FALSE?",ar:"بخصوص الطاقة الحيوية، أي العبارات خاطئة؟",options:[
+    {en:"When ATP forms AMP, PPi is produced",ar:"عند تكوين AMP من ATP، يُنتج PPi"},
+    {en:"Excess energy storage causes obesity",ar:"تخزين الطاقة الزائدة يسبب السمنة"},
+    {en:"Biologic systems are essentially isothermic",ar:"الأنظمة البيولوجية أساساً متساوية الحرارة"},
+    {en:"Adenylyl kinase maintains energy homeostasis",ar:"كيناز الأدينيليل يحافظ على توازن الطاقة"},
+    {en:"Entropy is the heat content of the reacting system",ar:"الإنتروبيا هي محتوى الحرارة للنظام المتفاعل"}
+  ],correct:4,
+  explanation:"ENTROPY (S) is the degree of disorder/randomness (NOT heat content). ENTHALPY (H) is the heat content. ΔG = ΔH - TΔS. Adenylyl kinase: 2ADP ⇌ ATP + AMP maintains adenylate charge.",
+  explAr:"الإنتروبيا (S) هي درجة العشوائية/الفوضى (وليست محتوى الحرارة). الإنثالبي (H) هو محتوى الحرارة. ΔG = ΔH - TΔS. كيناز الأدينيليل: 2ADP ⇌ ATP + AMP يحافظ على شحنة الأدينيلات.",
+  hints:["Entropy = disorder (NOT heat)","Enthalpy = heat content","ΔG = ΔH - TΔS (Gibbs free energy)"]},
+
+  {id:52,cat:'extra',topic:'respiratory_chain',en:"Which respiratory chain component does NOT pump protons from the mitochondrial matrix?",ar:"أي مكوّن من السلسلة التنفسية لا يضخ البروتونات من ميتريكس الميتوكوندريا؟",options:[
+    {en:"Complex II",ar:"المركب II"},
+    {en:"Complex III",ar:"المركب III"},
+    {en:"Complex I",ar:"المركب I"},
+    {en:"Complex IV",ar:"المركب IV"},
+    {en:"All of the above",ar:"كل ما ذكر"}
+  ],correct:0,
+  explanation:"Complex II (succinate dehydrogenase) does NOT pump protons. It is embedded in the inner mitochondrial membrane and transfers electrons from FADH₂ to CoQ but does not contribute to the proton gradient.",
+  explAr:"المركب II (ديهيدروجيناز السكسينات) لا يضخ البروتونات. مدمج في الغشاء الداخلي للميتوكوندريا وينقل الإلكترونات من FADH₂ إلى CoQ لكنه لا يُسهم في تدرج البروتونات.",
+  hints:["Only Complexes I, III, IV pump protons","Complex II = electron transfer only","Hence FADH₂ (entering at Complex II) = 1.5 ATP only"]},
+
+  {id:53,cat:'extra',topic:'glycolysis',en:"In which tissue may the first substrate-level phosphorylation step in glycolysis be bypassed?",ar:"في أي نسيج يمكن تجاوز خطوة الفسفرة على مستوى الركيزة الأولى في التحلل السكري؟",options:[
+    {en:"Kidney",ar:"الكلية"},
+    {en:"Liver",ar:"الكبد"},
+    {en:"Adipose tissue",ar:"الأنسجة الدهنية"},
+    {en:"Skeletal muscle",ar:"العضلات الهيكلية"},
+    {en:"Erythrocytes",ar:"كريات الدم الحمراء"}
+  ],correct:1,
+  explanation:"In the liver, glucokinase (hexokinase IV) phosphorylates glucose to G-6-P. The liver also has glucose-6-phosphatase which can bypass the first ATP investment of glycolysis. Additionally, fructose enters liver glycolysis bypassing hexokinase via fructokinase.",
+  explAr:"في الكبد، يقوم جلوكوكيناز (هيكسوكيناز IV) بفسفرة الجلوكوز إلى G-6-P. يمتلك الكبد أيضاً جلوكوز-6-فوسفاتاز الذي يمكنه تجاوز الاستثمار الأول لـ ATP في التحلل السكري. كذلك يدخل الفركتوز التحلل السكري في الكبد متجاوزاً الهيكسوكيناز.",
+  hints:["Liver has glucokinase (not hexokinase) → different properties","Fructose enters via fructokinase in liver","Liver can bypass normal glycolysis entry step"]},
+
+  {id:54,cat:'extra',topic:'glycolysis',en:"The first substrate-level phosphorylation step in glycolysis is catalyzed by:",ar:"خطوة الفسفرة الأولى على مستوى الركيزة في التحلل السكري يحفزها:",options:[
+    {en:"Phosphofructokinase",ar:"فوسفوفركتوكيناز"},
+    {en:"Hexokinase",ar:"الهيكسوكيناز"},
+    {en:"Pyruvate kinase",ar:"بيروفات كيناز"},
+    {en:"Phosphoglycerate kinase",ar:"فوسفوجليسيرات كيناز"},
+    {en:"Enolase",ar:"إينولاز"}
+  ],correct:3,
+  explanation:"First substrate-level phosphorylation: 1,3-bisphosphoglycerate + ADP → 3-phosphoglycerate + ATP (step 7, catalyzed by phosphoglycerate kinase). Second SLP: PEP + ADP → pyruvate + ATP (pyruvate kinase). Hexokinase and PFK use ATP (not substrate-level phosphorylation).",
+  explAr:"أول فسفرة على مستوى الركيزة: 1,3-بيسفوسفوجليسيرات + ADP → 3-فوسفوجليسيرات + ATP (الخطوة 7، بواسطة فوسفوجليسيرات كيناز). ثاني SLP: PEP + ADP → بيروفات + ATP (بيروفات كيناز). الهيكسوكيناز وPFK يستخدمان ATP (وليس فسفرة مستوى الركيزة).",
+  hints:["Substrate-level phosphorylation = ATP made directly from substrate","Step 7: 1,3-BPG → 3-PG (phosphoglycerate kinase)","Step 10: PEP → pyruvate (pyruvate kinase) = 2nd SLP"]},
+
+  {id:55,cat:'extra',topic:'glycogen',en:"What is the role of the branching enzyme in glycogen synthesis?",ar:"ما دور إنزيم التفريع في تخليق الجليكوجين؟",options:[
+    {en:"Catalyzes glucose-6-phosphate formation",ar:"يحفز تكوين جلوكوز-6-فوسفات"},
+    {en:"Detaches glycogen chain",ar:"يفصل سلسلة الجليكوجين"},
+    {en:"Activates glycogen synthase",ar:"يُنشِّط سينثيز الجليكوجين"},
+    {en:"Catalyzes formation of UDP-glucose",ar:"يحفز تكوين UDP-جلوكوز"},
+    {en:"Transfers glucose residues to form branch points",ar:"ينقل بقايا الجلوكوز لتكوين نقاط التفرع"}
+  ],correct:4,
+  explanation:"Branching enzyme (α-1,4 → α-1,6 glucan transferase) transfers 6-7 glucose residues from the end of a chain to an interior position, forming α-1,6 branch points. This increases the solubility and number of non-reducing ends for rapid mobilization.",
+  explAr:"إنزيم التفريع (ترانسفيراز α-1,4 → α-1,6 جلوكان) ينقل 6-7 بقايا جلوكوز من نهاية سلسلة إلى موضع داخلي، مكوِّناً نقاط التفرع α-1,6. هذا يزيد من قابلية الذوبان وعدد النهايات غير المختزلة للتعبئة السريعة.",
+  hints:["Branching creates α-1,6 linkages","More branches = more non-reducing ends = faster mobilization","Glycogen synthase makes α-1,4 bonds only"]},
+
+  // === ATP YIELD QUESTIONS ===
+  {id:56,cat:'extra',topic:'atp_yield',en:"The net gain of ATP molecules in glycolysis of glucose in skeletal muscle during exercise is:",ar:"صافي مكسب جزيئات ATP في التحلل السكري للجلوكوز في العضلات الهيكلية أثناء التمرين هو:",options:[
+    {en:"Zero",ar:"صفر"},{en:"2",ar:"2"},{en:"1",ar:"1"},{en:"4",ar:"4"},{en:"6",ar:"6"}
+  ],correct:1,
+  explanation:"Glycolysis net yield = 2 ATP. 2 ATP used (hexokinase + PFK-1), 4 ATP produced (2× phosphoglycerate kinase + 2× pyruvate kinase) = net 2 ATP. In muscle during exercise, glucose from glycogenolysis actually nets 3 ATP (G-1-P → G-6-P costs nothing).",
+  explAr:"صافي إنتاج التحلل السكري = 2 ATP. يُستهلك 2 ATP (هيكسوكيناز + PFK-1)، يُنتج 4 ATP (2× فوسفوجليسيرات كيناز + 2× بيروفات كيناز) = صافي 2 ATP. في العضلات أثناء التمرين، الجلوكوز من تحلل الجليكوجين ينتج فعلياً 3 ATP صافياً.",
+  hints:["Glycolysis: 2 ATP invested, 4 produced → net 2","From free glucose: -2 +4 = 2 ATP","From glycogen: -1 +4 = 3 ATP"]},
+
+  {id:57,cat:'extra',topic:'atp_yield',en:"What is the net ATP yield for complete oxidation of one glucose molecule?",ar:"ما صافي إنتاج ATP لأكسدة جزيء جلوكوز واحد بالكامل؟",options:[
+    {en:"34",ar:"34"},{en:"32",ar:"32"},{en:"30",ar:"30"},{en:"28",ar:"28"},{en:"26",ar:"26"}
+  ],correct:1,
+  explanation:"Complete glucose oxidation (modern values): Glycolysis: 2 ATP + 2 NADH (cytoplasmic). Pyruvate dehydrogenase: 2 NADH. TCA cycle: 6 NADH + 2 FADH₂ + 2 GTP. Total with malate-aspartate shuttle: 2+5+5+3×6+2×1.5+2=32 ATP.",
+  explAr:"أكسدة الجلوكوز الكاملة (القيم الحديثة): التحلل السكري: 2 ATP + 2 NADH (سيتوبلازمي). ديهيدروجيناز البيروفات: 2 NADH. دورة TCA: 6 NADH + 2 FADH₂ + 2 GTP. الإجمالي مع مكوك الملات-أسبارتات: 32 ATP.",
+  hints:["Modern value: 30-32 ATP (not old 36-38)","Depends on which shuttle is used","Malate-aspartate = 32, glycerophosphate = 30"]},
+
+  {id:58,cat:'extra',topic:'atp_yield',en:"What is the net ATP yield for complete oxidation of one glucose molecule (assuming malate-aspartate shuttle)?",ar:"ما صافي إنتاج ATP لأكسدة جزيء جلوكوز واحد بالكامل (مع مكوك الملات-أسبارتات)؟",options:[
+    {en:"28",ar:"28"},{en:"30",ar:"30"},{en:"32",ar:"32"},{en:"34",ar:"34"},{en:"36",ar:"36"}
+  ],correct:2,
+  explanation:"With malate-aspartate shuttle: cytoplasmic NADH → mitochondrial NADH (2.5 ATP each). Total: 2 ATP (glycolysis) + 2×2.5 (cytoplasmic NADH) + 2×2.5 (PDH NADH) + 6×2.5 (TCA NADH) + 2×1.5 (TCA FADH₂) + 2 (GTP) = 32 ATP.",
+  explAr:"مع مكوك الملات-أسبارتات: NADH السيتوبلازمي → NADH الميتوكوندري (2.5 ATP لكل منهما). الإجمالي: 2 ATP (تحلل سكري) + 2×2.5 (NADH سيتوبلازمي) + 2×2.5 (NADH PDH) + 6×2.5 (NADH TCA) + 2×1.5 (FADH₂ TCA) + 2 (GTP) = 32 ATP.",
+  hints:["Malate-aspartate: cytoplasmic NADH = 2.5 ATP","Glycerophosphate shuttle: cytoplasmic NADH = 1.5 ATP","Malate-aspartate is more efficient (used in heart/liver)"]},
+
+  {id:59,cat:'extra',topic:'atp_yield',en:"What is the net ATP yield for breakdown of one glucose molecule via aerobic glycolysis (assuming glycerophosphate shuttle)?",ar:"ما صافي إنتاج ATP لتحلل جزيء جلوكوز واحد بالتحلل السكري الهوائي (مع مكوك الجلسيروفوسفات)؟",options:[
+    {en:"5",ar:"5"},{en:"7",ar:"7"},{en:"2",ar:"2"},{en:"4",ar:"4"},{en:"1",ar:"1"}
+  ],correct:1,
+  explanation:"Aerobic glycolysis yield with glycerophosphate shuttle: 2 ATP (net) + 2 NADH (cytoplasmic) × 1.5 = 3 ATP. Total = 2 + 5 = 7 ATP. (Note: full oxidation including TCA would be 30 ATP with this shuttle.)",
+  explAr:"إنتاج التحلل السكري الهوائي مع مكوك الجلسيروفوسفات: 2 ATP (صافي) + 2 NADH (سيتوبلازمي) × 1.5 = 3 ATP. الإجمالي = 2 + 5 = 7 ATP.",
+  hints:["Glycerophosphate: NADH → FADH₂ in mitochondria","2 NADH × 1.5 = 3 ATP from cytoplasmic NADH","Total aerobic glycolysis = 2 + 3 = 5... check both NADH"]},
+
+  {id:60,cat:'extra',topic:'atp_yield',en:"The net gain of ATP molecules in glycolysis of glucose in RBCs is:",ar:"صافي مكسب جزيئات ATP في التحلل السكري للجلوكوز في كريات الدم الحمراء هو:",options:[
+    {en:"Zero",ar:"صفر"},{en:"2",ar:"2"},{en:"4",ar:"4"},{en:"6",ar:"6"},{en:"1",ar:"1"}
+  ],correct:1,
+  explanation:"RBCs have no mitochondria → only glycolysis (anaerobic). Net = 2 ATP. NADH is reoxidized to NAD⁺ by LDH (pyruvate → lactate). This is the ONLY energy source for RBCs.",
+  explAr:"كريات الدم الحمراء لا تمتلك ميتوكوندريا → فقط التحلل السكري (لاهوائي). صافي = 2 ATP. يُعاد تأكسد NADH إلى NAD⁺ بواسطة LDH (بيروفات → لاكتات). هذا هو المصدر الوحيد للطاقة لكريات الدم الحمراء.",
+  hints:["RBCs = no mitochondria = anaerobic glycolysis only","Net glycolysis = 2 ATP always","NADH regenerated by LDH → lactate"]}
+];
+
+const TOPICS = {
+  respiratory_chain:'السلسلة التنفسية',
+  atp_synthase:'ATP سينثيز',
+  uncouplers:'مفاصل الاقتران',
+  chemiosmotic:'النظرية الكيميائية التناضحية',
+  metabolism:'الأيض العام',
+  starvation:'الجوع والصيام',
+  fat_metabolism:'أيض الدهون',
+  fatty_acid_synthesis:'تخليق الأحماض الدهنية',
+  glycogen:'أيض الجليكوجين',
+  gluconeogenesis:'تكوين الجلوكوز',
+  hormones:'الهرمونات',
+  diabetes:'السكري',
+  amino_acids:'الأحماض الأمينية',
+  glycolysis:'التحلل السكري',
+  tca_cycle:'دورة TCA',
+  bioenergetics:'الطاقة الحيوية',
+  atp_yield:'إنتاج ATP الكلي'
+};
+
+// ===================== STATE =====================
+let state = {
+  screen:'home', // home, exam, review, stats, bookmarks
+  mode:'practice', // practice, exam, review
+  lang:'ar', // ar, en, both
+  topic:'all',
+  currentQ:0,
+  answered:{}, // {id: chosenIdx}
+  hints:{}, // {id: [1,2,3] used levels}
+  bookmarks:new Set(),
+  score:0,
+  xp:0,
+  level:1,
+  streak:0,
+  examTimer:null,
+  timeLeft:0,
+  totalTime:0,
+  filter:'all', // all, source, ministry, extra
+  search:'',
+  shuffled:[]
+};
+
+// ===================== HELPERS =====================
+function getFilteredQuestions() {
+  let qs = [...QUESTIONS];
+  if(state.filter !== 'all') qs = qs.filter(q=>q.cat===state.filter);
+  if(state.topic !== 'all') qs = qs.filter(q=>q.topic===state.topic);
+  if(state.search) {
+    const s = state.search.toLowerCase();
+    qs = qs.filter(q=>q.ar.toLowerCase().includes(s)||q.en.toLowerCase().includes(s));
+  }
+  return qs;
+}
+
+function getQ() {
+  return state.shuffled[state.currentQ];
+}
+
+function calcPoints(q, chosenCorrect, hintsUsed) {
+  if(!chosenCorrect) return 0;
+  const h = hintsUsed||0;
+  if(h===0) return 10;
+  if(h===1) return 7;
+  if(h===2) return 5;
+  return 3;
+}
+
+function startExam(mode) {
+  const qs = getFilteredQuestions();
+  state.shuffled = [...qs].sort(()=>Math.random()-0.5);
+  state.currentQ = 0;
+  state.answered = {};
+  state.hints = {};
+  state.mode = mode;
+  state.screen = 'exam';
+  if(mode==='exam') {
+    state.timeLeft = qs.length * 90;
+    state.totalTime = state.timeLeft;
+    clearInterval(state.examTimer);
+    state.examTimer = setInterval(()=>{
+      state.timeLeft--;
+      if(state.timeLeft<=0) { clearInterval(state.examTimer); showResult(); }
+      else renderTimerOnly();
+    },1000);
+  }
+  render();
+}
+
+function showResult() {
+  clearInterval(state.examTimer);
+  state.screen = 'result';
+  render();
+}
+
+function formatTime(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function catLabel(cat) {
+  if(cat==='source') return {cls:'cat-source',txt:'المصدر'};
+  if(cat==='ministry') return {cls:'cat-ministry',txt:'وزاري'};
+  return {cls:'cat-extra',txt:'إضافي'};
+}
+
+function getText(q, field) {
+  if(state.lang==='ar') return field==='text'?q.ar:(q.hints||[]);
+  if(state.lang==='en') return field==='text'?q.en:(q.hints||[]);
+  return `${q.ar} / ${q.en}`;
+}
+
+function getOption(q, i) {
+  const o = q.options[i];
+  if(state.lang==='ar') return o.ar;
+  if(state.lang==='en') return o.en;
+  return `${o.ar} / ${o.en}`;
+}
+
+function getExpl(q) {
+  if(state.lang==='en') return q.explanation;
+  return q.explAr || q.explanation;
+}
+
+// ===================== RENDER FUNCTIONS =====================
+function render() {
+  const app = document.getElementById('app');
+  if(state.screen==='home') app.innerHTML = renderHome();
+  else if(state.screen==='exam') app.innerHTML = renderExam();
+  else if(state.screen==='result') app.innerHTML = renderResult();
+  else if(state.screen==='browse') app.innerHTML = renderBrowse();
+  else if(state.screen==='stats') app.innerHTML = renderStats();
+  else if(state.screen==='bookmarks') app.innerHTML = renderBookmarks();
+  attachListeners();
+}
+
+function renderHeader(title='') {
+  const langOpts = [{v:'ar',l:'العربية'},{v:'en',l:'English'},{v:'both',l:'ثنائي'}];
+  return `<div class="header">
+    <div>
+      <div class="header-title">🧬 منصة الاختبارات البيوكيميائية</div>
+      ${title?`<div class="header-sub">${title}</div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div style="color:white;font-size:13px;opacity:0.9">⭐ ${state.xp} XP | Lv.${state.level}</div>
+      ${langOpts.map(o=>`<button class="lang-btn ${state.lang===o.v?'':'opacity-50'}" onclick="setLang('${o.v}')" style="${state.lang===o.v?'background:rgba(255,255,255,0.4)':''}">${o.l}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderHome() {
+  const total = QUESTIONS.length;
+  const srcCount = QUESTIONS.filter(q=>q.cat==='source').length;
+  const minCount = QUESTIONS.filter(q=>q.cat==='ministry').length;
+  const extCount = QUESTIONS.filter(q=>q.cat==='extra').length;
+  
+  return `${renderHeader()}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-n">${total}</div><div class="stat-l">إجمالي الأسئلة</div></div>
+    <div class="stat-card"><div class="stat-n">${srcCount}</div><div class="stat-l">أسئلة المصدر</div></div>
+    <div class="stat-card"><div class="stat-n">${minCount}</div><div class="stat-l">أسئلة وزارية</div></div>
+    <div class="stat-card"><div class="stat-n">${extCount}</div><div class="stat-l">أسئلة إضافية</div></div>
+  </div>
+  
+  <div class="card">
+    <h3 style="margin-bottom:14px;font-size:16px;font-weight:600">اختر الفئة</h3>
+    <div class="topic-list">
+      <span class="topic-chip ${state.filter==='all'?'active':''}" onclick="setFilter('all')">الكل</span>
+      <span class="topic-chip ${state.filter==='source'?'active':''}" onclick="setFilter('source')">📚 أسئلة المصدر</span>
+      <span class="topic-chip ${state.filter==='ministry'?'active':''}" onclick="setFilter('ministry')">🏛️ أسئلة الوزاري</span>
+      <span class="topic-chip ${state.filter==='extra'?'active':''}" onclick="setFilter('extra')">⭐ أسئلة إضافية</span>
+    </div>
+    <h3 style="margin-bottom:10px;font-size:15px;font-weight:600;margin-top:8px">الموضوع</h3>
+    <div class="topic-list">
+      <span class="topic-chip ${state.topic==='all'?'active':''}" onclick="setTopic('all')">الكل</span>
+      ${Object.entries(TOPICS).map(([k,v])=>`<span class="topic-chip ${state.topic===k?'active':''}" onclick="setTopic('${k}')">${v}</span>`).join('')}
+    </div>
+    <div style="margin-top:10px;font-size:13px;color:var(--gray-600)">الأسئلة المتاحة: <strong>${getFilteredQuestions().length}</strong></div>
+  </div>
+
+  <h3 style="font-size:16px;font-weight:700;margin-bottom:10px">اختر وضع الدراسة</h3>
+  <div class="mode-grid">
+    <div class="mode-card" onclick="startExam('practice')">
+      <div class="mode-icon">📖</div>
+      <div class="mode-name">وضع التدريب</div>
+      <div class="mode-desc">محاولات غير محدودة مع تلميحات وشرح فوري</div>
+    </div>
+    <div class="mode-card" onclick="startExam('exam')">
+      <div class="mode-icon">⏱️</div>
+      <div class="mode-name">وضع الاختبار</div>
+      <div class="mode-desc">مؤقت زمني — بدون تلميحات — محاكاة واقعية</div>
+    </div>
+    <div class="mode-card" onclick="startExam('review')">
+      <div class="mode-icon">🔍</div>
+      <div class="mode-name">وضع المراجعة</div>
+      <div class="mode-desc">عرض الإجابات والشروحات مباشرةً</div>
+    </div>
+    <div class="mode-card" onclick="gotoScreen('browse')">
+      <div class="mode-icon">📋</div>
+      <div class="mode-name">تصفح الأسئلة</div>
+      <div class="mode-desc">استعراض وبحث في جميع الأسئلة</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-outline" onclick="gotoScreen('stats')">📊 الإحصائيات</button>
+    <button class="btn btn-outline" onclick="gotoScreen('bookmarks')">🔖 المحفوظات (${state.bookmarks.size})</button>
+  </div>`;
+}
+
+function renderExam() {
+  const q = getQ();
+  if(!q) return renderResult();
+  const total = state.shuffled.length;
+  const answered = Object.keys(state.answered).length;
+  const progress = Math.round((answered/total)*100);
+  const cl = catLabel(q.cat);
+  const chosen = state.answered[q.id];
+  const hintsUsed = (state.hints[q.id]||[]).length;
+  const isAnswered = chosen !== undefined;
+  
+  let timerHtml = '';
+  if(state.mode==='exam') {
+    timerHtml = `<div class="timer" id="exam-timer">⏱️ ${formatTime(state.timeLeft)}</div>`;
+  }
+
+  let hintsHtml = '';
+  if(state.mode==='practice' && !isAnswered) {
+    const hused = state.hints[q.id]||[];
+    hintsHtml = `<div class="hints-row">
+      ${[1,2,3].filter(h=>!hused.includes(h)).map(h=>`<button class="hint-btn" onclick="useHint(${q.id},${h})">💡 تلميح ${h}</button>`).join('')}
+    </div>`;
+    if(hused.length>0) {
+      hintsHtml += hused.map(h=>`<div class="hint-box show">💡 <strong>تلميح ${h}:</strong> ${(q.hints||[])[h-1]||'تلميح غير متوفر'}</div>`).join('');
+    }
+  }
+
+  const optHtml = q.options.map((o,i)=>{
+    let cls = 'q-opt';
+    if(isAnswered) {
+      cls += ' disabled';
+      if(i===q.correct) cls += ' correct';
+      else if(i===chosen && chosen!==q.correct) cls += ' wrong';
+    } else if(i===chosen) cls += ' selected';
+    
+    const labels = ['أ','ب','ج','د','هـ'];
+    return `<button class="${cls}" onclick="answer(${q.id},${i})">
+      <span class="opt-label">${labels[i]}</span>
+      <span>${getOption(q,i)}</span>
+    </button>`;
+  }).join('');
+
+  const explHtml = isAnswered ? `<div class="explanation show">
+    <div class="exp-title">${chosen===q.correct?'✅ إجابة صحيحة':'❌ إجابة خاطئة — الإجابة الصحيحة: '+q.options[q.correct].ar}</div>
+    <div>${getExpl(q)}</div>
+  </div>` : '';
+
+  const pts = isAnswered ? calcPoints(q, chosen===q.correct, hintsUsed) : null;
+  const ptsHtml = isAnswered && pts>0 ? `<div style="color:var(--success);font-weight:700;margin-top:8px">+${pts} نقطة</div>` : '';
+
+  return `${renderHeader(`سؤال ${state.currentQ+1} من ${total} | ${state.mode==='practice'?'تدريب':state.mode==='exam'?'اختبار':'مراجعة'}`)}
+  
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-outline btn-sm" onclick="gotoScreen('home')">← رجوع</button>
+      ${timerHtml}
+    </div>
+    <div style="font-size:13px;color:var(--gray-600)">${answered}/${total} أجيب عليها | نقاط: ${state.score}</div>
+  </div>
+  
+  <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+
+  <div class="q-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="q-num">سؤال رقم ${q.id}</div>
+        <span class="cat-pill ${cl.cls}">${cl.txt}</span>
+        <span style="font-size:11px;color:var(--gray-500);margin-right:8px">${TOPICS[q.topic]||q.topic}</span>
+      </div>
+      <button class="bookmark-btn" onclick="toggleBookmark(${q.id})">${state.bookmarks.has(q.id)?'🔖':'🏷️'}</button>
+    </div>
+    
+    <div class="q-text">${getText(q,'text')}</div>
+    <div class="q-options">${optHtml}</div>
+    ${hintsHtml}
+    ${ptsHtml}
+    ${explHtml}
+  </div>
+
+  <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+    <button class="btn btn-outline btn-sm" onclick="prevQ()" ${state.currentQ===0?'disabled':''}>← السابق</button>
+    <div style="display:flex;gap:8px">
+      ${state.mode==='exam'?'':isAnswered?`<button class="btn btn-primary btn-sm" onclick="nextQ()">التالي ←</button>`:''}
+      ${state.mode==='exam' && isAnswered?`<button class="btn btn-primary btn-sm" onclick="nextQ()">التالي ←</button>`:''}
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="nextQ()" ${state.currentQ>=total-1?'disabled':''}>التالي ←</button>
+  </div>
+  
+  <div style="margin-top:16px;display:flex;gap:6px;flex-wrap:wrap">
+    ${state.shuffled.map((q2,i)=>{
+      let bg = 'var(--gray-200)';
+      const a = state.answered[q2.id];
+      if(a!==undefined) bg = a===q2.correct?'var(--success)':'var(--danger)';
+      if(i===state.currentQ) bg = 'var(--primary)';
+      return `<button onclick="jumpQ(${i})" style="width:28px;height:28px;border-radius:50%;background:${bg};color:white;border:none;cursor:pointer;font-size:11px;font-weight:700">${i+1}</button>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderResult() {
+  const total = state.shuffled.length;
+  const correct = state.shuffled.filter(q=>state.answered[q.id]===q.correct).length;
+  const pct = total>0?Math.round((correct/total)*100):0;
+  let grade = pct>=90?'ممتاز 🏆':pct>=75?'جيد جداً ⭐':pct>=60?'جيد 👍':pct>=50?'مقبول':'راجع المادة 📖';
+  
+  return `${renderHeader('نتيجة الاختبار')}
+  <div class="card result-big">
+    <div class="result-score">${pct}%</div>
+    <div class="result-label">${grade}</div>
+    <div style="margin:16px 0;font-size:15px">${correct} من ${total} إجابة صحيحة</div>
+    <div style="color:var(--primary);font-size:18px;font-weight:700">+${state.score} نقطة مكتسبة</div>
+  </div>
+  
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-n">${correct}</div><div class="stat-l">إجابات صحيحة</div></div>
+    <div class="stat-card"><div class="stat-n">${total-correct}</div><div class="stat-l">إجابات خاطئة</div></div>
+    <div class="stat-card"><div class="stat-n">${pct}%</div><div class="stat-l">الدقة</div></div>
+    <div class="stat-card"><div class="stat-n">${state.xp}</div><div class="stat-l">مجموع XP</div></div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="reviewWrong()">🔍 راجع الأخطاء</button>
+    <button class="btn btn-outline" onclick="gotoScreen('home')">🏠 الرئيسية</button>
+    <button class="btn btn-outline" onclick="startExam(state.mode)">🔄 إعادة الاختبار</button>
+  </div>`;
+}
+
+function renderBrowse() {
+  const qs = getFilteredQuestions();
+  return `${renderHeader('تصفح الأسئلة')}
+  <button class="btn btn-outline btn-sm" onclick="gotoScreen('home')" style="margin-bottom:12px">← رجوع</button>
+  <input type="text" class="search-box" placeholder="🔍 ابحث في الأسئلة..." value="${state.search}" oninput="setSearch(this.value)">
+  <div class="tabs">
+    <span class="tab ${state.filter==='all'?'active':''}" onclick="setFilter('all')">الكل (${QUESTIONS.length})</span>
+    <span class="tab ${state.filter==='source'?'active':''}" onclick="setFilter('source')">المصدر (${QUESTIONS.filter(q=>q.cat==='source').length})</span>
+    <span class="tab ${state.filter==='ministry'?'active':''}" onclick="setFilter('ministry')">وزاريات (${QUESTIONS.filter(q=>q.cat==='ministry').length})</span>
+    <span class="tab ${state.filter==='extra'?'active':''}" onclick="setFilter('extra')">إضافية (${QUESTIONS.filter(q=>q.cat==='extra').length})</span>
+  </div>
+  ${qs.length===0?`<div class="empty"><div class="empty-icon">🔍</div><div>لا توجد أسئلة مطابقة</div></div>`:''}
+  ${qs.map(q=>{
+    const cl = catLabel(q.cat);
+    const a = state.answered[q.id];
+    let statusIcon = '';
+    if(a!==undefined) statusIcon = a===q.correct?'✅':'❌';
+    return `<div class="q-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <span class="q-num">سؤال ${q.id} ${statusIcon}</span>
+          <span class="cat-pill ${cl.cls}">${cl.txt}</span>
+          <span style="font-size:11px;color:var(--gray-500);margin-right:8px">${TOPICS[q.topic]||q.topic}</span>
+        </div>
+        <button class="bookmark-btn" onclick="toggleBookmark(${q.id})">${state.bookmarks.has(q.id)?'🔖':'🏷️'}</button>
+      </div>
+      <div class="q-text" style="font-size:14px">${q.ar}</div>
+      <div style="font-size:12px;color:var(--gray-500);margin-top:4px">${q.en}</div>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--primary);font-weight:600">عرض الخيارات والإجابة</summary>
+        <div style="margin-top:10px">
+          ${q.options.map((o,i)=>`<div style="padding:6px 10px;margin:4px 0;border-radius:6px;font-size:13px;background:${i===q.correct?'var(--success-light)':'var(--gray-50)'};color:${i===q.correct?'var(--success)':'var(--gray-700)'}">
+            ${['أ','ب','ج','د','هـ'][i]}. ${o.ar} ${i===q.correct?'✓':''}
+          </div>`).join('')}
+          <div class="explanation show" style="margin-top:8px"><div class="exp-title">الشرح:</div>${q.explAr||q.explanation}</div>
+        </div>
+      </details>
+    </div>`;
+  }).join('')}`;
+}
+
+function renderStats() {
+  const total = Object.keys(state.answered).length;
+  const correct = QUESTIONS.filter(q=>state.answered[q.id]===q.correct).length;
+  const pct = total>0?Math.round((correct/total)*100):0;
+  
+  const topicStats = {};
+  QUESTIONS.forEach(q=>{
+    if(!topicStats[q.topic]) topicStats[q.topic]={correct:0,total:0};
+    if(state.answered[q.id]!==undefined) {
+      topicStats[q.topic].total++;
+      if(state.answered[q.id]===q.correct) topicStats[q.topic].correct++;
+    }
+  });
+  
+  return `${renderHeader('إحصائياتك')}
+  <button class="btn btn-outline btn-sm" onclick="gotoScreen('home')" style="margin-bottom:12px">← رجوع</button>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-n">${total}</div><div class="stat-l">أسئلة مجاب عنها</div></div>
+    <div class="stat-card"><div class="stat-n">${correct}</div><div class="stat-l">إجابات صحيحة</div></div>
+    <div class="stat-card"><div class="stat-n">${pct}%</div><div class="stat-l">معدل الدقة</div></div>
+    <div class="stat-card"><div class="stat-n">${state.xp}</div><div class="stat-l">نقاط XP</div></div>
+  </div>
+  
+  <div class="card">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">الأداء حسب الموضوع</h3>
+    ${Object.entries(topicStats).filter(([,v])=>v.total>0).map(([k,v])=>{
+      const p = Math.round((v.correct/v.total)*100);
+      return `<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span>${TOPICS[k]||k}</span><span style="font-weight:600;color:${p>=70?'var(--success)':'var(--danger)'}">${p}%</span>
+        </div>
+        <div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:${p}%;background:${p>=70?'var(--success)':'var(--danger)'}"></div></div>
+      </div>`;
+    }).join('') || '<div style="color:var(--gray-500);font-size:13px">لا توجد بيانات بعد. ابدأ الاختبار أولاً!</div>'}
+  </div>`;
+}
+
+function renderBookmarks() {
+  const bqs = QUESTIONS.filter(q=>state.bookmarks.has(q.id));
+  return `${renderHeader('المحفوظات')}
+  <button class="btn btn-outline btn-sm" onclick="gotoScreen('home')" style="margin-bottom:12px">← رجوع</button>
+  ${bqs.length===0?`<div class="empty"><div class="empty-icon">🔖</div><div>لا توجد أسئلة محفوظة</div><div style="font-size:13px;margin-top:8px">انقر على أيقونة 🏷️ في أي سؤال لحفظه</div></div>`:''}
+  ${bqs.map(q=>{
+    const cl = catLabel(q.cat);
+    return `<div class="q-card">
+      <div style="display:flex;justify-content:space-between">
+        <div><span class="cat-pill ${cl.cls}">${cl.txt}</span><span style="font-size:11px;color:var(--gray-500);margin-right:8px">${TOPICS[q.topic]||q.topic}</span></div>
+        <button class="bookmark-btn" onclick="toggleBookmark(${q.id})">🔖</button>
+      </div>
+      <div class="q-text" style="font-size:14px">${q.ar}</div>
+      <details><summary style="cursor:pointer;font-size:13px;color:var(--primary);font-weight:600;margin-top:8px">الإجابة والشرح</summary>
+        <div style="margin-top:8px;padding:10px;background:var(--success-light);border-radius:8px;font-size:13px;color:var(--success)">
+          ✅ ${q.options[q.correct].ar}
+        </div>
+        <div class="explanation show" style="margin-top:8px">${q.explAr||q.explanation}</div>
+      </details>
+    </div>`;
+  }).join('')}`;
+}
+
+function renderTimerOnly() {
+  const el = document.getElementById('exam-timer');
+  if(el) el.innerHTML = `⏱️ ${formatTime(state.timeLeft)}`;
+}
+
+// ===================== EVENT HANDLERS =====================
+function attachListeners() {}
+
+function setLang(l) { state.lang=l; render(); }
+function setFilter(f) { state.filter=f; render(); }
+function setTopic(t) { state.topic=t; render(); }
+function setSearch(s) { state.search=s; render(); }
+function gotoScreen(s) { state.screen=s; render(); }
+function toggleBookmark(id) { 
+  if(state.bookmarks.has(id)) state.bookmarks.delete(id); 
+  else state.bookmarks.add(id); 
+  render(); 
+}
+function useHint(id, level) {
+  if(!state.hints[id]) state.hints[id]=[];
+  if(!state.hints[id].includes(level)) state.hints[id].push(level);
+  render();
+}
+
+function answer(id, chosen) {
+  if(state.answered[id]!==undefined) return;
+  state.answered[id]=chosen;
+  const q = QUESTIONS.find(q=>q.id===id);
+  const hintsUsed = (state.hints[id]||[]).length;
+  const pts = calcPoints(q, chosen===q.correct, hintsUsed);
+  state.score += pts;
+  state.xp += pts;
+  state.level = Math.floor(state.xp/100)+1;
+  render();
+}
+
+function nextQ() {
+  if(state.currentQ < state.shuffled.length-1) { state.currentQ++; render(); }
+  else { showResult(); }
+}
+function prevQ() { if(state.currentQ>0){state.currentQ--;render();} }
+function jumpQ(i) { state.currentQ=i; render(); }
+
+function reviewWrong() {
+  const wrong = state.shuffled.filter(q=>state.answered[q.id]!==q.correct);
+  if(wrong.length===0){alert('رائع! لا توجد إجابات خاطئة.');return;}
+  state.shuffled = wrong;
+  state.currentQ=0;
+  state.answered={};
+  state.hints={};
+  state.mode='review';
+  state.screen='exam';
+  render();
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
